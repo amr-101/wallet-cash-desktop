@@ -1,8 +1,8 @@
 {
   "name": "cash-tech-desktop",
-  "productName": "CashTech",
+  "productName": "Cash Tech",
   "version": "1.0.0",
-  "description": "Cash Tech",
+  "description": "Cash Tech – إدارة المحافظ الإلكترونية",
   "main": "main.js",
   "author": "Amr Yousri",
   "license": "UNLICENSED",
@@ -17,11 +17,13 @@
   },
   "build": {
     "appId": "com.amryousri.cashtech",
-    "productName": "CashTech",
-    "copyright": "Amr Yousri",
+    "productName": "Cash Tech",
+    "copyright": "Eng.Amr Yousri",
     "asar": true,
     "files": [
       "main.js",
+      "preload.js",
+      "lib/**/*",
       "app/**/*"
     ],
     "directories": {
@@ -29,7 +31,7 @@
       "buildResources": "build"
     },
     "win": {
-      "icon": "build/icon.png",
+      "icon": "build/icon.ico",
       "target": [
         {
           "target": "nsis",
@@ -53,10 +55,15 @@
       "allowToChangeInstallationDirectory": true,
       "deleteAppDataOnUninstall": false,
       "createDesktopShortcut": true,
-      "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
+      "artifactName": "Cash-Tech-Setup-${version}-${arch}.${ext}",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Cash Tech",
+      "uninstallDisplayName": "Cash Tech",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
     },
     "portable": {
-      "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"
+      "artifactName": "Cash-Tech-Portable-${version}-${arch}.${ext}"
     }
   }
 }
