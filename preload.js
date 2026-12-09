@@ -1,16 +1,14 @@
-// جسر آمن بين الصفحة وعملية Electron الرئيسية (الصفحة نفسها معزولة وبدون صلاحيات Node)
+'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
-
-contextBridge.exposeInMainWorld('cashAPI', {
-  loadSync: () => ipcRenderer.sendSync('db:load'),
-  save: (text) => ipcRenderer.send('db:save', String(text)),
-  info: () => ipcRenderer.sendSync('db:info'),
-  onSaveError: (cb) => { ipcRenderer.on('db:error', (_e, msg) => { try { cb(String(msg)); } catch (_) {} }); },
-  backupNow: (tag) => ipcRenderer.invoke('backup:now', tag),
-  listBackups: () => ipcRenderer.invoke('backup:list'),
-  readBackup: (name) => ipcRenderer.invoke('backup:read', name),
-  exportDb: () => ipcRenderer.invoke('backup:export'),
-  importDb: () => ipcRenderer.invoke('backup:import'),
-  openFolder: () => ipcRenderer.invoke('db:openFolder'),
-  openExternal: (url) => ipcRenderer.invoke('open:external', String(url))
+contextBridge.exposeInMainWorld('desktop', {
+  load: () => ipcRenderer.sendSync('cash:load'),
+  save: json => ipcRenderer.send('cash:save', json),
+  backup: reason => ipcRenderer.invoke('cash:backup', reason || 'manual'),
+  openBackups: () => ipcRenderer.invoke('cash:openBackups'),
+  info: () => ipcRenderer.invoke('cash:info'),
+  license: () => ipcRenderer.invoke('cash:license'),
+  activate: code => ipcRenderer.invoke('cash:activate', String(code || '')),
+  applyToken: t => ipcRenderer.invoke('cash:applytoken', String(t || '')),
+  recover: c => ipcRenderer.invoke('cash:recover', String(c || '')),
+  requestCode: () => ipcRenderer.invoke('cash:requestcode')
 });

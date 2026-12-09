@@ -1,15 +1,16 @@
 {
   "name": "cash-tech-desktop",
-  "productName": "Cash Tech",
-  "version": "1.0.0",
-  "description": "Cash Tech – إدارة المحافظ الإلكترونية",
+  "productName": "CashTech",
+  "version": "1.2.2",
+  "description": "Cash Tech",
   "main": "main.js",
   "author": "Amr Yousri",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win --ia32 --x64 --publish never"
+    "dist": "electron-builder --win --ia32 --x64 --publish never",
+    "test": "node test/license.test.js && node license-server/test.js"
   },
   "devDependencies": {
     "electron": "22.3.27",
@@ -17,21 +18,24 @@
   },
   "build": {
     "appId": "com.amryousri.cashtech",
-    "productName": "Cash Tech",
-    "copyright": "Eng.Amr Yousri",
+    "productName": "CashTech",
+    "copyright": "Amr Yousri",
     "asar": true,
     "files": [
       "main.js",
       "preload.js",
-      "lib/**/*",
-      "app/**/*"
+      "store.js",
+      "license.js",
+      "license-config.json",
+      "app/**/*",
+      "build/icon.png"
     ],
     "directories": {
       "output": "dist",
       "buildResources": "build"
     },
     "win": {
-      "icon": "build/icon.ico",
+      "icon": "build/icon.png",
       "target": [
         {
           "target": "nsis",
@@ -53,17 +57,13 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
+      "buildUniversalInstaller": false,
       "deleteAppDataOnUninstall": false,
       "createDesktopShortcut": true,
-      "artifactName": "Cash-Tech-Setup-${version}-${arch}.${ext}",
-      "createStartMenuShortcut": true,
-      "shortcutName": "Cash Tech",
-      "uninstallDisplayName": "Cash Tech",
-      "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico"
+      "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
     },
     "portable": {
-      "artifactName": "Cash-Tech-Portable-${version}-${arch}.${ext}"
+      "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"
     }
   }
 }
