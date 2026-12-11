@@ -1,13 +1,29 @@
-name: Build Windows
+name: Build Windows Installer
+
+# تشغيل يدوي (Run workflow):
+#   - من غير publish = بناء تجريبي بس (مبيوصلش للعملاء).
+#   - مع publish    = نشر إصدار رسمي (Release) بنفس رقم الإصدار، ويوصل للعملاء تلقائيًا.
+# رفع Tag بالشكل v1.2.6 بيعمل نفس النشر الرسمي.
 on:
-  workflow_dispatch:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'نشر كإصدار رسمي للعملاء (Release)؟'
+        type: boolean
+        default: false
+      version:
+        description: 'رقم الإصدار (مثال 1.2.7) - سيبه فاضي لاستخدام الرقم اللي في package.json'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,15 +31,30 @@ jobs:
           node-version: 18
       - run: npm install
       - run: npm test
-      - run: npm run dist
+      - name: Set app version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          V="$INPUT_VERSION"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF#refs/tags/v}"; fi
+          V="${V#v}"
+          if [ -n "$V" ]; then npm version "$V" --no-git-tag-version --allow-same-version; fi
+          echo "Building version: $(node -p "require('./package.json').version")"
+      - name: Build and publish release
+        if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.publish == true }}
+        shell: bash
+        run: npx electron-builder --win --ia32 --x64 --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Build installer only (test, no publish)
+        if: ${{ !(startsWith(github.ref, 'refs/tags/v') || inputs.publish == true) }}
+        shell: bash
+        run: npx electron-builder --win --ia32 --x64 --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
         with:
           name: CashTech-Windows
           path: dist/*.exe
-      - name: Attach to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*.exe
