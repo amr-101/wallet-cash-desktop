@@ -114,6 +114,7 @@ header h1{display:flex;align-items:center;gap:10px}
 #bkinfo{white-space:pre-line;word-break:break-all;font-size:13px}
 #bktxt{min-height:70px;font-size:12px;direction:ltr}
 @media(prefers-reduced-motion:reduce){.cd .bar i{transition:none}}
+#licbar{padding:8px 14px;font-size:13px;font-weight:600}.lb-wn{background:#fdf1d8;color:#7a5a12}.lb-er{background:#fde8e6;color:#8a2a20}
 </style>
 </head>
 <body>
@@ -154,6 +155,7 @@ header h1{display:flex;align-items:center;gap:10px}
   <button class="btn" id="hshift">الوردية</button>
   <button class="btn rd" id="hout">تسجيل خروج</button>
 </header>
+<div id="licbar" hidden></div>
 
 <div class="app">
 <nav id="nav" aria-label="القائمة الرئيسية">
@@ -185,6 +187,7 @@ header h1{display:flex;align-items:center;gap:10px}
         <div><label for="am">المبلغ (جنيه)</label><input id="am" type="number" min="1" inputmode="decimal"></div>
         <div><label for="cm">العمولة (جنيه)</label><input id="cm" type="number" min="0" value="0" inputmode="decimal"></div>
       </div>
+      <div id="fw"><label for="fe">رسوم التحويل (جنيه)</label><input id="fe" type="number" min="0" value="0" inputmode="decimal"><small class="mu" id="feh"></small></div>
       <div class="chk"><input type="checkbox" id="df"><label for="df" style="margin:0">أجّل (دين على العميل)</label></div>
       <button class="btn pri" id="go" style="width:100%">تأكيد المعاملة</button>
       <div class="lim" id="lim" aria-label="حدود المحفظة"></div>
@@ -253,15 +256,16 @@ header h1{display:flex;align-items:center;gap:10px}
       <label for="ur">الصلاحية</label><select id="ur"><option value="staff">موظف</option><option value="admin">مدير</option></select>
       <button class="btn pri" id="uadd" style="width:100%;margin-top:10px">إضافة مستخدم</button>
     </section>
+    <section class="card" aria-labelledby="h-up" data-views="set"><h2 id="h-up">الإصدار والتحديثات</h2><p>الإصدار الحالي: <b id="appv" style="direction:ltr;unicode-bidi:embed"></b></p><div id="updbox"><p class="mu">البرنامج بيتحقق من التحديثات تلقائيًا عند التشغيل (محتاج إنترنت). بياناتك محفوظة ومبتتأثرش.</p><button class="btn" id="updchk" type="button">التحقق من وجود تحديث</button><p id="updmsg" role="status"></p></div><p class="mu" id="updweb">التحديث التلقائي متاح في نسخة الديسكتوب المثبّتة.</p></section>
     <section class="card" aria-labelledby="h-lc" data-views="set">
       <h2 id="h-lc">الاشتراك والتفعيل</h2>
       <p class="mu" id="licst" style="margin-top:0"></p>
-      <div id="licbox"><label for="lcode">كود التفعيل</label><input id="lcode" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX" style="direction:ltr">
-      <button class="btn pri" id="lact" style="width:100%;margin-top:10px">تفعيل</button>
-      <div style="margin-top:16px;padding-top:12px;border-top:1px dashed var(--bd)"><p class="mu" style="margin:0 0 6px"><b>تفعيل بدون إنترنت:</b> ابعت «رمز طلب الجهاز» مع كود التفعيل لمزوّد البرنامج، وهيرجعلك ملف تفعيل تلصقه هنا. نفس الطريقة بتتستخدم للتجديد.</p>
-      <label for="offreq">رمز طلب الجهاز</label><input id="offreq" readonly style="direction:ltr;font-size:12px">
-      <label for="offtok">ملف التفعيل</label><textarea id="offtok" style="direction:ltr"></textarea>
-      <button class="btn pri" id="offgo" style="width:100%;margin-top:10px">تطبيق ملف التفعيل</button></div></div>
+      <div id="licbox"><p style="margin:6px 0">رقم الجهاز: <b id="devid" style="direction:ltr;unicode-bidi:embed"></b> <button class="btn" id="devcp" type="button">نسخ</button></p>
+      <p class="mu" id="limits" style="margin:4px 0 10px"></p>
+      <label for="rqc">اسم المنشأة</label><input id="rqc" autocomplete="off"><label for="rqp">رقم الهاتف</label><input id="rqp" inputmode="tel" style="direction:ltr">
+      <button class="btn pri" id="rqgo" style="width:100%;margin-top:10px">📩 طلب اشتراك / تجديد عبر واتساب</button>
+      <div style="margin-top:16px;padding-top:12px;border-top:1px dashed var(--bd)"><label for="lcode">كود التفعيل (أو كود تمديد التجربة)</label><textarea id="lcode" autocomplete="off" placeholder="NM2.xxxxx.yyyyy" style="direction:ltr"></textarea>
+      <button class="btn pri" id="lact" style="width:100%;margin-top:10px">تفعيل الكود</button><p id="lmsg" role="status" style="margin:8px 0 0"></p></div></div>
     </section>
     <section class="card" aria-labelledby="h-dm" data-views="set">
       <h2 id="h-dm">البيانات التجريبية وفحص السلامة</h2>
@@ -321,6 +325,8 @@ header h1{display:flex;align-items:center;gap:10px}
 </main>
 </div>
 
+<div class="ov" id="updmod" role="dialog" aria-modal="true" aria-labelledby="updt"><div class="md"><div class="bd"><h2 id="updt">يوجد تحديث متاح</h2><p>هل تريد التحديث إلى نسخة <b id="updv" style="direction:ltr;unicode-bidi:embed"></b>؟</p><progress id="updbar" max="100" value="0" hidden style="width:100%"></progress><p class="mu" id="updst" role="status"></p><div class="mact" id="updbtns"><button class="btn pri" id="updgo">تحديث الآن</button><button class="btn" id="updno">ليس الآن</button></div></div></div></div>
+<div class="ov" id="wnmod" role="dialog" aria-modal="true" aria-labelledby="wnt"><div class="md"><div class="bd"><h2 id="wnt"></h2><ul id="wnl"></ul><p class="mu">بياناتك زي ما هي ومتأثرتش بالتحديث.</p><div class="mact"><button class="btn pri" id="wnok">حسنًا</button></div></div></div></div>
 <div class="ov" id="cmod" role="dialog" aria-modal="true" aria-labelledby="cmt"><div class="md"><div class="bd"><h2 id="cmt">تواصل معنا</h2>
 <label for="cty">نوع الرسالة</label><select id="cty"><option>دعم فني</option><option>إبلاغ عن مشكلة</option><option>اقتراح</option></select>
 <label for="ctx">تفاصيل (اختياري)</label><textarea id="ctx"></textarea>
@@ -392,8 +398,12 @@ function render(){
     var tags=(x.def?'<span class="tag am">'+(x.settled?'تمت التسوية':'مؤجل')+'</span>':'')+(x.src==='SMS'?'<span class="tag bl">SMS</span>':'')+(x.demo?'<span class="tag am">تجريبي</span>':'');
     return '<div class="tx"><div><b>'+(x.t==='send'?'تحويل':'استلام')+'</b> – '+W(x.w).name+tags+'<br><small>'+x.phone+(x.name?' ('+x.name.replace(/</g,'')+')':'')+' · '+tm+'</small></div><div class="amt '+(x.t==='send'?'out':'in')+'">'+fmt(x.amt)+' ج.م<br><small>عمولة '+fmt(x.com)+'</small></div><div class="acts">'+(x.def&&!x.settled?'<button class="btn" data-s="'+x.id+'">تسوية الدين</button>':'')+'<button class="btn rd adm" data-d="'+x.id+'">حذف</button></div></div>'}).join(''):'<div class="empty">مفيش معاملات هنا. سجّل معاملة من النموذج أو جرّب رسالة SMS.</div>'}
 function setMode(m){mode=m;$('h-new').textContent=m==='send'?'تحويل جديد':'استلام جديد'}
+var femanual=false;
+function feAuto(){var w=W($('wal').value),s=mode==='send';$('fw').hidden=!s;if(!s)return;$('feh').textContent=w&&w.type==='ip'?'إنستا باي: '+TRF.ip.pct+'% بحد أدنى '+TRF.ip.min+' وأقصى '+TRF.ip.max+' ج — تقدر تعدّلها':'رسوم ثابتة '+TRF.fix+' ج — تقدر تعدّلها';if(!femanual)$('fe').value=trFee(w,+$('am').value)}
+var _setMode=setMode;setMode=function(m){_setMode(m);femanual=false;feAuto()};
+$('am').addEventListener('input',feAuto);$('wal').addEventListener('change',function(){femanual=false;feAuto()});$('fe').addEventListener('input',function(){femanual=true});
 $('wal').onchange=render;
-$('go').onclick=function(){if(addTx({t:mode,w:$('wal').value,phone:$('ph').value.trim(),name:$('cn').value.trim(),amt:$('am').value,com:$('cm').value,def:$('df').checked})){toast('تم تسجيل المعاملة');$('ph').value='';$('cn').value='';$('am').value='';$('cm').value=0;delete $('cm').dataset.t;$('df').checked=false}};
+$('go').onclick=function(){if(addTx({t:mode,w:$('wal').value,phone:$('ph').value.trim(),name:$('cn').value.trim(),amt:$('am').value,com:$('cm').value,def:$('df').checked,fee:mode==='send'?(+$('fe').value||0):0})){toast('تم تسجيل المعاملة');$('ph').value='';$('cn').value='';$('am').value='';$('cm').value=0;delete $('cm').dataset.t;$('df').checked=false;femanual=false;feAuto()}};
 $('chips').onclick=function(e){var f=e.target.getAttribute('data-f');if(f){flt=f;render()}};
 function fillW(){var c=$('wal').value;$('wal').innerHTML=S.wallets.map(function(w){return '<option value="'+w.id+'">'+w.name+' – '+w.phone+'</option>'}).join('');if(c)$('wal').value=c}
 /* SMS */
@@ -475,15 +485,71 @@ $('fpgo').onclick=async function(){var u=S.users.filter(function(x){return x.id=
   if(!good&&DEMO_RESET&&!window.desktop&&c==='12345678'){good=true;how=' (demo code)'}
   if(!good){aud('محاولة استعادة فاشلة',u.name);save();return bad()}
   await mkpw(u,n);var rcode2=await mkRecovery(u);u.fails=0;u.lock=0;aud('استعادة كلمة المرور',u.name+how);save();['fpc','fpn','fpn2'].forEach(function(i){$(i).value=''});$('fpbox').hidden=true;$('loginbox').hidden=false;toast('تم تغيير كلمة المرور. سجّل دخولك');showRecovery(u.name,rcode2)};
-/* license / trial */
-var APPV='1.2.2',LIC=null,DEMO_RESET=false; /* كود 12345678 للنسخة الويب التجريبية فقط. بيتقفل في نسخة الديسكتوب (build) */
-function licOk(){return !window.desktop||(!!LIC&&(LIC.mode==='active'||LIC.mode==='trial'))}
-function licMsg(){var m=LIC&&LIC.mode;return m==='trial-expired'?'انتهت الفترة التجريبية (7 أيام). فعّل البرنامج من الإعدادات.':m==='expired'?'انتهى الاشتراك. جدّد الاشتراك وفعّل الكود الجديد.':m==='suspended'?'الاشتراك موقوف. تواصل مع الدعم.':m==='revoked'?'الاشتراك اتلغى. تواصل مع الدعم.':m==='blocked'?'تم اكتشاف تغيير في ساعة الجهاز. صحّح التاريخ والوقت.':'جاري التحقق من الترخيص...'}
-function licv(){var d=window.desktop;$('licbox').hidden=!d;if(!d){$('licst').textContent='التفعيل والاشتراك متاحين في نسخة الديسكتوب. النسخة دي ويب تجريبية.';return}
-  var s=LIC;if(d.requestCode&&!$('offreq').value)d.requestCode().then(function(c){$('offreq').value=c}).catch(function(){});$('licst').textContent=!s?'جاري التحقق...':({trial:'فترة تجريبية: باقي '+s.daysLeft+' يوم',active:'مُفعّل – '+(s.business||s.name||'')+' – ينتهي '+new Date(s.exp).toLocaleDateString('ar-EG')+' (باقي '+s.daysLeft+' يوم)'})[s.mode]||licMsg();$('licst').textContent+=s&&s.fp?'   |   بصمة الجهاز: '+s.fp:''}
-function refreshLic(){if(!window.desktop||!window.desktop.license)return Promise.resolve();return window.desktop.license().then(function(s){LIC=s;if(s.mode==='active'&&S.demo)demoClean(true);licv();render()}).catch(function(){})}
-$('lact').onclick=function(){var c=$('lcode').value.trim();if(!c)return toast('اكتب كود التفعيل');$('lact').disabled=true;window.desktop.activate(c).then(function(r){$('lact').disabled=false;if(r&&r.ok){LIC=r.status;aud('تفعيل الاشتراك',(r.status.business||'')+' حتى '+new Date(r.status.exp).toLocaleDateString('ar-EG'));$('lcode').value='';if(S.demo)demoClean(true);licv();render();toast('تم التفعيل بنجاح')}else toast((r&&r.error)||'فشل التفعيل')}).catch(function(){$('lact').disabled=false;toast('مقدرتش أوصل لسيرفر الترخيص')})};
-$('offgo').onclick=function(){var t=$('offtok').value.trim();if(!t)return toast('الصق ملف التفعيل');window.desktop.applyToken(t).then(function(r){if(r&&r.ok){LIC=r.status;aud('تطبيق ملف تفعيل أوفلاين',(r.status.business||'')+' حتى '+new Date(r.status.exp).toLocaleDateString('ar-EG'));$('offtok').value='';if(S.demo)demoClean(true);licv();render();toast('تم التفعيل بنجاح')}else toast((r&&r.error)||'ملف التفعيل غير صالح')}).catch(function(){toast('فشل تطبيق الملف')})};
+/* license / NM2 */
+var APPV='1.2.6',LIC=null,DEMO_RESET=false; /* كود 12345678 للنسخة الويب التجريبية فقط. بيتقفل في نسخة الديسكتوب (build) */
+var LIC_PUB='BOWEYxUImobTk68jtdTL7l9SUnbRr4CYRJ9h-MmpWUzFdlBGsF7ryfOQs3fcAmb3WpDlnMYSuJ5awr78X120lcg',CONTACT_PHONE='201067655215',TRIAL_DAYS=7,GRACE_DAYS=3,LIC_DEV=null,NOWF=function(){return new Date()};
+var PRO_FEATURES={sms:'تحليل رسائل SMS',rep:'التقارير'},PRO_ROUTES=['sms','rep'];
+function b64d(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function b64e(u){var s='';for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function tdy(){var d=NOWF();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function addD(s,n){var p=s.split('-'),t=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));return t.toISOString().slice(0,10)}
+function dBt(a,b){var p=function(s){var x=s.split('-');return Date.UTC(+x[0],+x[1]-1,+x[2])};return Math.round((p(b)-p(a))/864e5)}
+function fdate(s){try{return new Date(s+'T00:00:00Z').toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){return s}}
+async function getDev(){if(LIC_DEV)return LIC_DEV;var i=null;try{i=await window.desktop.deviceInfo()}catch(e){}return(LIC_DEV=(i&&i.id)?i:{id:'0000-0000-0000-0000',host:'',os:''})}
+function mergeLic(a,b){a=a||{};b=b||{};var o=Object.assign({},b,a);o.trialStart=[a.trialStart,b.trialStart].filter(Boolean).sort()[0]||'';o.lastSeen=[a.lastSeen,b.lastSeen].filter(Boolean).sort().pop()||'';
+  o.used=Array.from(new Set((a.used||[]).concat(b.used||[])));o.license=a.license||b.license||'';o.ext=Math.max(a.ext||0,b.ext||0);return o}
+async function readLic(){var a={};try{a=(await window.desktop.licGet())||{}}catch(e){}return mergeLic(a,S.licState)}
+async function writeLic(st){try{await window.desktop.licPut(st)}catch(e){}S.licState=st;try{save()}catch(e){}}
+async function vsig(key,tag,ver){try{var q=String(key||'').trim().split('.');if(q[0]!==tag||!q[1]||!q[2])return null;
+  var pub=await crypto.subtle.importKey('raw',b64d(LIC_PUB),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  if(!(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pub,b64d(q[2]),new TextEncoder().encode(q[1]))))return null;
+  var o=JSON.parse(new TextDecoder().decode(b64d(q[1])));return o&&o.v===ver?o:null}catch(e){return null}}
+var LMODE={trial:'trial',active:'active',grace:'grace',expired:'expired',trial_expired:'trial-expired',tamper:'blocked'};
+async function loadLicense(){if(!window.desktop||!window.desktop.licGet){LIC=null;return}
+  var dev=await getDev(),today=tdy(),st=await readLic(),dirty=false;if(!st.trialStart){st.trialStart=today;dirty=true}
+  var tamper=!!(st.lastSeen&&today<addD(st.lastSeen,-1));if(!tamper&&st.lastSeen!==today&&(!st.lastSeen||today>st.lastSeen)){st.lastSeen=today;dirty=true}
+  var lic=st.license?await vsig(st.license,'NM2',2):null,mine=!!(lic&&lic.dev===dev.id&&(!lic.st||lic.st<=today));
+  var trialLeft=dBt(today,addD(st.trialStart,TRIAL_DAYS+(st.ext||0))),over=mine?dBt(lic.exp,today):0;
+  var state=tamper?'tamper':mine?(over<=0?'active':over<=GRACE_DAYS?'grace':'expired'):trialLeft>0?'trial':'trial_expired';
+  if(dirty)await writeLic(st);
+  LIC=Object.assign({},mine?lic:{},{state:state,mode:LMODE[state],dev:dev,trialLeft:Math.max(0,trialLeft),daysLeft:state==='trial'?trialLeft:state==='active'?dBt(today,lic.exp):state==='grace'?GRACE_DAYS-over+1:0})}
+function licOk(){return !window.desktop||(!!LIC&&(LIC.state==='trial'||LIC.state==='active'||LIC.state==='grace'))}
+function licMsg(){var s=LIC&&LIC.state;return s==='trial_expired'?'انتهت الفترة التجريبية. البرنامج دلوقتي للقراءة فقط (عرض وطباعة ونسخة احتياطية). فعّل الاشتراك من الإعدادات.':s==='expired'?'انتهى الاشتراك وفترة السماح. البرنامج للقراءة فقط. جدّد الاشتراك من الإعدادات.':s==='tamper'?'تم اكتشاف تغيير في تاريخ الجهاز. صحّح التاريخ والوقت وأعد تشغيل البرنامج.':'جاري التحقق من الترخيص...'}
+function hasFeat(k){if(!window.desktop||!LIC)return true;if(LIC.state!=='active'&&LIC.state!=='grace')return true;return LIC.plan==='pro'||(LIC.feat||[]).indexOf(k)>=0}
+function licLimit(k){return LIC&&(LIC.state==='active'||LIC.state==='grace')?Number(LIC[k])||0:0}
+function planLabel(){var l=LIC;if(!l)return'—';return l.state==='trial'?'تجريبي (باقي '+l.trialLeft+' يوم)':l.state==='active'?(l.plan==='pro'?'احترافي':'أساسي'):l.state==='grace'?'فترة سماح (باقي '+l.daysLeft+' يوم)':l.state==='expired'?'منتهي (قراءة فقط)':l.state==='tamper'?'تاريخ الجهاز غير صحيح':'انتهت التجربة (قراءة فقط)'}
+function licBanner(){var l=LIC;if(!window.desktop||!l)return null;
+  if(l.state==='trial')return{c:'wn',t:'فترة تجريبية: باقي '+l.trialLeft+' يوم. فعّل الاشتراك من الإعدادات ← الاشتراك والتفعيل.'};
+  if(l.state==='active')return l.daysLeft<=14?{c:'wn',t:'ينتهي اشتراكك خلال '+l.daysLeft+' يوم. اطلب التجديد من الإعدادات ← الاشتراك والتفعيل.'}:null;
+  if(l.state==='grace')return{c:'wn',t:'انتهى اشتراكك. باقي '+l.daysLeft+' يوم من فترة السماح، وبعدها البرنامج هيتحول لوضع القراءة فقط. جدّد دلوقتي.'};
+  return{c:'er',t:'🔒 '+licMsg()}}
+async function activateCode(raw){var code=String(raw||'').trim().replace(/\s+/g,'');if(!code)return{ok:false,message:'اكتب كود التفعيل'};if(LIC&&LIC.state==='tamper')return{ok:false,message:licMsg()};
+  var dev=await getDev(),today=tdy(),st=await readLic();
+  if(code.indexOf('NMT1.')===0){var e=await vsig(code,'NMT1',1);if(!e||e.k!=='ext')return{ok:false,message:'كود التمديد غير صالح أو تم تعديله. انسخه كاملًا كما وصلك.'};
+    if(e.dev!==dev.id)return{ok:false,message:'كود التمديد ده مخصص لجهاز آخر.'};if(e.exp&&e.exp<today)return{ok:false,message:'انتهت صلاحية كود التمديد بتاريخ '+fdate(e.exp)+'.'};
+    if((st.used||[]).indexOf(e.sn)>=0)return{ok:false,message:'كود التمديد ده اتستخدم قبل كده.'};if(LIC&&(LIC.state==='active'||LIC.state==='grace'))return{ok:false,message:'عندك اشتراك فعّال. كود التمديد للفترة التجريبية بس.'};
+    var d=Math.max(1,Math.min(30,+e.days||0)),end=addD(st.trialStart,TRIAL_DAYS+(st.ext||0)),base=end>today?end:today,ne=addD(base,d);st.ext=dBt(addD(st.trialStart,TRIAL_DAYS),ne);st.used=(st.used||[]).concat([e.sn]);
+    await writeLic(st);await loadLicense();return{ok:true,message:'تم تمديد الفترة التجريبية '+d+' يوم (باقي '+LIC.trialLeft+' يوم). ده مش اشتراك.'}}
+  var p=await vsig(code,'NM2',2);if(!p)return{ok:false,message:'كود التفعيل غير صالح أو تم تعديله. انسخه كاملًا كما وصلك.'};
+  if(p.dev!==dev.id)return{ok:false,message:'الكود ده مخصص لجهاز آخر ومش هيشتغل هنا.'};if(p.st&&p.st>today)return{ok:false,message:'الكود ده يبدأ سريانه بتاريخ '+fdate(p.st)+'. فعّله في التاريخ ده أو بعده.'};
+  if(p.exp<today)return{ok:false,message:'انتهت صلاحية الكود ده بتاريخ '+fdate(p.exp)+'.'};if(st.license===code)return{ok:false,message:'الكود ده مفعّل بالفعل على الجهاز.'};
+  if((st.used||[]).indexOf(p.sn)>=0)return{ok:false,message:'الكود ده اتستخدم قبل كده ومينفعش يتستخدم تاني.'};
+  st.license=code;st.used=(st.used||[]).concat([p.sn]);await writeLic(st);await loadLicense();return{ok:true,message:'تم تفعيل الاشتراك ('+planLabel()+') حتى '+fdate(p.exp)+'.'}}
+async function buildRequestText(center,phone){var dev=await getDev(),r={d:dev.id,h:dev.host,o:dev.os,c:center,p:phone,v:APPV,t:tdy(),s:LIC?LIC.state:''};
+  return['📩 طلب اشتراك — Cash Tech','المنشأة: '+(center||'—'),'الهاتف: '+(phone||'—'),'رقم الجهاز: '+dev.id,'اسم الجهاز: '+(dev.host||'—'),'النظام: '+(dev.os||'—'),'إصدار البرنامج: '+APPV,'الحالة الحالية: '+planLabel(),'','كود الطلب (لا تعدّله):','NMREQ1.'+b64e(new TextEncoder().encode(JSON.stringify(r)))].join('\n')}
+function licv(){var d=window.desktop;$('licbox').hidden=!d;var bn=licBanner(),bar=$('licbar');
+  if(bar){bar.hidden=!bn;if(bn){bar.className='lb-'+bn.c;bar.textContent=bn.t}}
+  if(!d){$('licst').textContent='التفعيل والاشتراك متاحين في نسخة الديسكتوب. النسخة دي ويب تجريبية.';return}
+  var s=LIC;$('licst').textContent=!s?'جاري التحقق...':s.state==='active'||s.state==='grace'?'مُفعّل – '+(s.center||'')+(s.br?' ('+s.br+')':'')+' – '+(s.plan==='pro'?'احترافي':'أساسي')+' – ينتهي '+fdate(s.exp)+(s.state==='grace'?' (فترة سماح)':' (باقي '+s.daysLeft+' يوم)'):planLabel();
+  if(s){$('devid').textContent=s.dev.id;var f=s.state==='trial'?'كل الميزات (تجريبي)':(s.plan==='pro'?'كل الميزات':((s.feat||[]).map(function(k){return PRO_FEATURES[k]}).filter(Boolean).join('، ')||'الميزات الأساسية'));
+    var mc=licLimit('mc'),mu=licLimit('mu');$('limits').textContent='المحافظ: '+S.wallets.length+' / '+(mc||'بلا حد')+'  |  المستخدمين: '+S.users.filter(function(u){return u.on}).length+' / '+(mu||'بلا حد')+'  |  الميزات: '+f}}
+function refreshLic(){return loadLicense().then(function(){if(LIC&&LIC.state==='active'&&S.demo)demoClean(true);licv();render()}).catch(function(){})}
+$('lact').onclick=async function(){var b=$('lact');b.disabled=true;var r=await activateCode($('lcode').value);b.disabled=false;$('lmsg').textContent=r.message;$('lmsg').style.color=r.ok?'#1a7f4b':'#c0392b';
+  if(r.ok){aud('تفعيل كود',r.message);$('lcode').value='';if(S.demo&&LIC.state==='active')demoClean(true);licv();render();toast(r.message)}};
+$('rqgo').onclick=async function(){var c=$('rqc').value.trim(),p=$('rqp').value.trim();if(!c||!p)return toast('اكتب اسم المنشأة ورقم الهاتف');
+  window.open('https://wa.me/'+CONTACT_PHONE+'?text='+encodeURIComponent(await buildRequestText(c,p)),'_blank')};
+$('devcp').onclick=function(){var t=$('devid').textContent;try{navigator.clipboard.writeText(t).then(function(){toast('تم نسخ رقم الجهاز')})}catch(e){toast(t)}};
+
 /* demo data (معزولة عن البيانات الحقيقية) */
 $('demoload').onclick=function(){if(S.demo)return toast('البيانات التجريبية محمّلة بالفعل');if(window.desktop&&LIC&&LIC.mode==='active')return toast('البرنامج مُفعّل. مفيش بيانات تجريبية');
   var n=Date.now(),c0=S.cash,w1={id:S.nid++,type:'vf',name:'فودافون كاش (تجريبي)',phone:'01000000001',bal:5000,open:5000,demo:1},w2={id:S.nid++,type:'ip',name:'إنستا باي (تجريبي)',phone:'demo@instapay',bal:8000,open:8000,demo:1};S.wallets.push(w1,w2);
@@ -549,9 +615,9 @@ $('cgo').onclick=function(){var a=+$('ca').value,w=$('cw').value.trim(),k=$('ck'
 /* wallet funding / transfer between wallets */
 function fundv(){var o=S.wallets.map(function(w){return '<option value="'+w.id+'">'+esc(w.name)+' – '+fmt(w.bal)+'</option>'}).join(''),a=$('f1').value,b=$('f2').value;$('f1').innerHTML=o;$('f2').innerHTML=o;if(a)$('f1').value=a;if(b)$('f2').value=b;$('f2w').hidden=$('fk').value!=='tr';
   $('flist').innerHTML=S.fm.slice(0,8).map(function(f){return '<div class="ex"><span>'+({in:'تغذية بالكاش',out:'سحب إلى الكاش',tr:'تحويل بين محافظ'})[f.k]+' '+fmt(f.amt)+' ج.م – '+esc(W(f.w1).name)+(f.k==='tr'?' ← '+esc(W(f.w2).name):'')+'<br><small>'+tm(f.ts)+' · '+esc(f.u)+'</small></span></div>'}).join('')}
-var TRF={fix:1,ip:{pct:1,max:20}},ffman=false;
-function trFee(w,a){if(!w)return 0;if(w.type==='ip')return a>0?Math.min(r2(a*TRF.ip.pct/100),TRF.ip.max):0;return TRF.fix}
-function ffAuto(){var tr=$('fk').value==='tr',w=W($('f1').value);$('ffl').textContent=tr?'رسوم التحويل (جنيه)':'مصاريف / رسوم (جنيه)';$('ffh').textContent=tr?(w&&w.type==='ip'?'إنستا باي: '+TRF.ip.pct+'% بحد أقصى '+TRF.ip.max+' ج — تقدر تعدّلها':'رسوم ثابتة '+TRF.fix+' ج — تقدر تعدّلها'):'';if(!ffman)$('ff').value=tr?trFee(w,+$('fa').value):0}
+var TRF={fix:1,ip:{pct:0.1,min:0.5,max:20}},ffman=false;
+function trFee(w,a){if(!w)return 0;if(w.type==='ip')return a>0?Math.min(Math.max(Math.round(a*TRF.ip.pct+1e-9)/100,TRF.ip.min),TRF.ip.max):0;return TRF.fix}
+function ffAuto(){var tr=$('fk').value==='tr',w=W($('f1').value);$('ffl').textContent=tr?'رسوم التحويل (جنيه)':'مصاريف / رسوم (جنيه)';$('ffh').textContent=tr?(w&&w.type==='ip'?'إنستا باي: '+TRF.ip.pct+'% بحد أدنى '+TRF.ip.min+' وأقصى '+TRF.ip.max+' ج — تقدر تعدّلها':'رسوم ثابتة '+TRF.fix+' ج — تقدر تعدّلها'):'';if(!ffman)$('ff').value=tr?trFee(w,+$('fa').value):0}
 var _fundv=fundv;fundv=function(){_fundv();ffAuto()};
 $('fk').onchange=function(){ffman=false;fundv()};$('f1').onchange=function(){ffman=false;ffAuto()};$('fa').oninput=ffAuto;$('ff').oninput=function(){ffman=true};
 $('fgo').onclick=function(){if(!licOk())return toast(licMsg());if(!S.shift)return toast('افتح وردية الأول');var k=$('fk').value,a=+$('fa').value,fe=+$('ff').value||0,w1=W($('f1').value),w2=k==='tr'?W($('f2').value):null;
@@ -561,7 +627,7 @@ $('fgo').onclick=function(){if(!licOk())return toast(licMsg());if(!S.shift)retur
   S.fm.unshift({id:S.nid++,ts:Date.now(),k:k,w1:w1.id,w2:w2?w2.id:0,amt:a,fee:fe,note:$('fn').value.trim(),sh:S.shift.id,u:me.name});
   aud('تغذية/تحويل محافظ',({in:'تغذية ',out:'سحب إلى الكاش من ',tr:'تحويل من '})[k]+w1.name+(w2?' إلى '+w2.name:'')+' '+fmt(a)+(fe?' (رسوم '+fmt(fe)+')':''));$('fa').value='';$('fn').value='';ffman=false;ffAuto();render();toast('تم التنفيذ')};
 /* alerts */
-function alerts(){var L=[],th=S.th;if(window.desktop&&LIC&&LIC.mode==='trial')L.push('فترة تجريبية: باقي '+LIC.daysLeft+' يوم. فعّل البرنامج من الإعدادات ← الاشتراك والتفعيل.');else if(window.desktop&&LIC&&!licOk())L.push(licMsg());if(S.demo)L.push('بيانات تجريبية محمّلة. هتتحذف تلقائي عند التفعيل أو احذفها من الإعدادات.');if(!S.wallets.length)L.push('مفيش محافظ لسه. أضف أول محفظة من صفحة المحافظ (للمدير).');if(S.cash<th.cash)L.push('الكاش في الدرج قليل: '+fmt(S.cash)+' ج.م');
+function alerts(){var L=[],th=S.th;var lb=licBanner();if(lb)L.push(lb.t);if(S.demo)L.push('بيانات تجريبية محمّلة. هتتحذف تلقائي عند التفعيل أو احذفها من الإعدادات.');if(!S.wallets.length)L.push('مفيش محافظ لسه. أضف أول محفظة من صفحة المحافظ (للمدير).');if(S.cash<th.cash)L.push('الكاش في الدرج قليل: '+fmt(S.cash)+' ج.م');
   S.wallets.forEach(function(w){if(w.bal<th.wal)L.push('رصيد '+esc(w.name)+' قليل: '+fmt(w.bal)+' ج.م');
     [['send','d','تحويل يومي'],['recv','d','استلام يومي'],['send','m','تحويل شهري'],['recv','m','استلام شهري']].forEach(function(l){var u=used(w.id,l[0],l[1]),m=lim(w.id,l[0],l[1]);if(u/m*100>=th.lim)L.push(esc(w.name)+': قربت من حد '+l[2]+' ('+Math.round(u/m*100)+'٪)')})});
   var rv=S.sms.filter(function(m){return m.st==='rev'}).length;if(rv)L.push(rv+' رسالة SMS محتاجة مراجعة');
@@ -579,7 +645,7 @@ function setv(){if(!ADMIN())return;bkv();licv();$('cb').value=S.set.b;$('cr').va
   $('ulist').innerHTML=S.users.map(function(u){return '<div class="ex"><span>'+esc(u.name)+' – '+(u.role==='admin'?'مدير':'موظف')+(u.on?'':' (معطّل)')+'</span><span><button class="btn" data-pin="'+u.id+'">تغيير كلمة المرور</button> <button class="btn" data-newrc="'+u.id+'">تجديد الكود الشخصي</button> <button class="btn" data-rc="'+u.id+'">كود مؤقت</button> '+(u.id===me.id?'':'<button class="btn" data-tg="'+u.id+'">'+(u.on?'تعطيل':'تفعيل')+'</button>')+'</span></div>'}).join('')}
 $('csave').onclick=function(){var b=+$('cb').value,r=+$('cr').value;if(!(b>0)||r<0)return toast('اكتب حجم الشريحة والعمولة');S.set={b:b,r:r};aud('تعديل قاعدة العمولة','كل '+fmt(b)+' ج.م = '+fmt(r));setv();toast('اتحفظت قاعدة العمولة')};
 $('tsave').onclick=function(){S.th={cash:+$('tc').value||0,wal:+$('tw').value||0,lim:Math.min(100,+$('tl').value||85)};aud('تعديل حدود التنبيهات','كاش '+fmt(S.th.cash)+' · محفظة '+fmt(S.th.wal)+' · حد '+S.th.lim+'٪');render();toast('اتحفظت حدود التنبيهات')};
-$('uadd').onclick=async function(){var n=$('un').value.trim(),pn=$('up').value;if(!n)return toast('اكتب اسم المستخدم');if(!pwOk(pn))return toast('كلمة المرور لازم تكون 6 أحرف على الأقل');if(S.users.some(function(u){return u.name===n}))return toast('الاسم ده موجود');
+$('uadd').onclick=async function(){var mu=licLimit('mu');if(mu&&S.users.filter(function(u){return u.on}).length>=mu)return toast('وصلت للحد الأقصى للمستخدمين ('+mu+'). تواصل مع الدعم لزيادة الباقة.');var n=$('un').value.trim(),pn=$('up').value;if(!n)return toast('اكتب اسم المستخدم');if(!pwOk(pn))return toast('كلمة المرور لازم تكون 6 أحرف على الأقل');if(S.users.some(function(u){return u.name===n}))return toast('الاسم ده موجود');
   var u={id:S.nid++,name:n,role:$('ur').value,on:true};await mkpw(u,pn);var rcode1=await mkRecovery(u);S.users.push(u);aud('إضافة مستخدم',n+' ('+u.role+')');$('un').value='';$('up').value='';fillU();setv();showRecovery(n,rcode1)};
 $('ulist').onclick=async function(e){var pi=e.target.getAttribute('data-pin'),tg=e.target.getAttribute('data-tg'),rc=e.target.getAttribute('data-rc'),nrc=e.target.getAttribute('data-newrc');
   if(pi){var u=S.users.filter(function(x){return x.id==pi})[0];ask('كلمة مرور جديدة لـ '+u.name,'كلمة المرور الجديدة (6 أحرف على الأقل)',async function(v){if(!pwOk(v))return toast('كلمة المرور لازم تكون 6 أحرف على الأقل');await mkpw(u,v);aud('تغيير كلمة المرور',u.name);save();toast('اتغيّرت كلمة المرور')},1)}
@@ -591,7 +657,7 @@ $('reset').onclick=function(){ask('هتتمسح كل البيانات (المس�
 var TY={vf:'فودافون كاش',et:'اتصالات كاش',or:'أورانج كاش (موبينيل)',we:'وي باي',ip:'إنستا باي'};
 function walv(){$('wlist').innerHTML=S.wallets.map(function(w){return '<div class="ex"><span><b>'+esc(w.name)+'</b> – '+TY[w.type]+' – '+esc(w.phone)+'<br><small>تحويل يومي/شهري '+fmt(lim(w.id,'send','d'))+' / '+fmt(lim(w.id,'send','m'))+' · استلام يومي/شهري '+fmt(lim(w.id,'recv','d'))+' / '+fmt(lim(w.id,'recv','m'))+'</small></span><b>'+fmt(w.bal)+' ج.م</b></div>'}).join('')||'<div class="empty">مفيش محافظ لسه. أضف أول محفظة من النموذج تحت.</div>'}
 $('wt').onchange=function(){$('wn').placeholder=TY[this.value]};
-$('wadd').onclick=function(){var ty=$('wt').value,n=$('wn').value.trim()||TY[ty],q=$('wp').value.trim(),b=+$('wb').value||0;
+$('wadd').onclick=function(){var mc=licLimit('mc');if(mc&&S.wallets.length>=mc)return toast('وصلت للحد الأقصى للمحافظ ('+mc+'). تواصل مع الدعم لزيادة الباقة.');var ty=$('wt').value,n=$('wn').value.trim()||TY[ty],q=$('wp').value.trim(),b=+$('wb').value||0;
   if(ty==='ip'){if(!q)return toast('اكتب رقم أو عنوان إنستا باي')}else if(!/^01[0125]\d{8}$/.test(q))return toast('اكتب رقم محفظة من 11 رقم يبدأ بـ 01');
   if(S.wallets.some(function(w){return w.phone===q&&w.type===ty}))return toast('المحفظة دي مسجلة قبل كده');
   var L=[+$('wl1').value,+$('wl2').value,+$('wl3').value,+$('wl4').value],U=[+$('wu1').value||0,+$('wu2').value||0,+$('wu3').value||0,+$('wu4').value||0];
@@ -636,7 +702,7 @@ $('rpr').onclick=function(){try{window.print()}catch(e){toast('الطباعة م
 $('rcp').onclick=function(){var t=[].map.call(document.querySelectorAll('#rout tr'),function(tr){return [].map.call(tr.children,function(c){return c.textContent}).join('\t')}).join('\n');try{navigator.clipboard.writeText(t).then(function(){toast('اتنسخ التقرير. الصقه في إكسل')},function(){toast('المتصفح منع النسخ')})}catch(e){toast('المتصفح منع النسخ')}};
 /* navigation */
 var cur='dash',ADMV={rep:1,wal:1,set:1};
-function nav(k){if(!me)return;if(k!=='shift'&&!$('n-'+k))k='dash';if(ADMV[k]&&!ADMIN()){toast('الصفحة دي للمدير بس');k='dash'}
+function nav(k){if(!me)return;if(k!=='shift'&&!$('n-'+k))k='dash';if(ADMV[k]&&!ADMIN()){toast('الصفحة دي للمدير بس');k='dash'}if(PRO_ROUTES.indexOf(k)>=0&&!hasFeat(k)){toast('«'+PRO_FEATURES[k]+'» غير مفعّلة في اشتراكك الحالي. تواصل مع الدعم لتفعيلها.');k='dash'}
   cur=k;var b=$('n-'+k),m=b&&b.getAttribute('data-m');if(m)setMode(m);flt=(b&&b.getAttribute('data-f'))||'all';
   try{if(location.hash.slice(1)!==k)location.hash=k}catch(e){}
   document.body.classList.toggle('gate',k==='shift');render();if(k==='rep')runRep();if(k==='set')setv();
@@ -646,7 +712,28 @@ $('nav').onclick=function(e){var b=e.target.closest('button');if(b){nav(b.id.sli
 window.addEventListener('hashchange',function(){if(me)nav(location.hash.slice(1))});
 S=load();defaults();$('rf').value=$('rto').value=ds(new Date());$('sms').value=SAMP[0];inb();fillW();fillU();
 var sid=null;try{sid=sessionStorage.getItem('cashSess')}catch(e){}
-refreshLic();setInterval(refreshLic,3600e3);
+var CHANGELOG=[{v:'1.2.6',items:['تحديث تلقائي: البرنامج بيعرض «يوجد تحديث متاح» لما ينزل إصدار جديد، وبيتحدّث بضغطة بعد أخذ نسخة احتياطية','كارت «الإصدار والتحديثات» في الإعدادات مع زر التحقق من وجود تحديث','رسالة «ما الجديد» بعد كل تحديث']},{v:'1.2.5',items:['رسوم التحويل في شاشة «تحويل جديد»: 1 ج ثابتة، وإنستا باي 0.1% بحد أدنى 0.5 وأقصى 20 ج، وتقدر تعدّلها','الرسوم بتتخصم من رصيد المحفظة وبتظهر في صافي الربح']},{v:'1.2.4',items:['نظام اشتراك جديد: تجربة 7 أيام ثم تفعيل بكود مربوط بجهازك','بعد انتهاء الاشتراك فيه 3 أيام سماح وبعدها قراءة فقط (بياناتك محفوظة)','طلب الاشتراك عبر واتساب برقم جهازك بضغطة']},{v:'1.2.3',items:['رسوم إنستا باي 0.1% بحد أدنى 0.5 وأقصى 20 ج']},{v:'1.2.1',items:['كاش الخزنة منفصل عن كاش الدرج: عند قفل الوردية الكاش بيتنقل للخزنة، وفي البداية بتسحب اللي محتاجه منها','أي زيادة عن الخزنة بتتسجل إيداع جديد أو فرق جرد، ومفيش عجز وهمي']}];
+function vcmp(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<3;i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d}return 0}
+function maybeWhatsNew(){if(S.lastSeenVersion===APPV)return;var last=S.lastSeenVersion,fresh=!last&&(!S.users||!S.users.length);S.lastSeenVersion=APPV;try{save()}catch(e){}if(fresh)return;
+  var en=CHANGELOG.filter(function(c){return last?(vcmp(c.v,last)>0&&vcmp(c.v,APPV)<=0):c.v===APPV});if(!en.length)return;
+  $('wnt').textContent=en.length>1?'ما الجديد من آخر نسخة':'ما الجديد في الإصدار '+en[0].v;$('wnl').innerHTML=en.map(function(c){return c.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')}).join('');$('wnmod').classList.add('on')}
+$('wnok').onclick=function(){$('wnmod').classList.remove('on')};
+var wnDone=false,_nav=nav;nav=function(k){var r=_nav(k);if(me&&!wnDone){wnDone=true;setTimeout(maybeWhatsNew,400)}return r};
+var updOpen=false,updStarted=false,updVer='';
+function updUi(){$('updbox').hidden=!window.desktop;$('updweb').hidden=!!window.desktop;$('appv').textContent=APPV;if(window.desktop&&window.desktop.getInfo)window.desktop.getInfo().then(function(i){if(i&&i.version)$('appv').textContent=i.version}).catch(function(){})}
+function updClose(){updOpen=false;$('updmod').classList.remove('on')}
+if(window.desktop&&window.desktop.onUpdate)window.desktop.onUpdate(function(m){if(!m)return;
+  if(m.type==='available'&&!updOpen){updOpen=true;updStarted=false;updVer=m.version;$('updv').textContent=m.version;$('updbar').hidden=true;$('updbar').value=0;$('updst').textContent='بياناتك محفوظة ومبتتأثرش بالتحديث.';$('updbtns').hidden=false;$('updmod').classList.add('on')}
+  else if(m.type==='progress'&&updStarted){$('updbar').value=m.percent;$('updst').textContent='جاري تنزيل التحديث… '+m.percent+'%'}
+  else if(m.type==='ready'&&updStarted){$('updbar').value=100;$('updst').textContent='تم التنزيل. جاري أخذ نسخة احتياطية والتثبيت وإعادة تشغيل البرنامج…';setTimeout(async function(){try{await window.desktop.backup('pre-update')}catch(e){}window.desktop.installUpdate()},600)}
+  else if(m.type==='error'&&updStarted){updStarted=false;$('updbtns').hidden=false;$('updbar').hidden=true;$('updst').textContent=m.message||'تعذر تنزيل التحديث.'}});
+$('updgo').onclick=async function(){if(updStarted)return;updStarted=true;$('updbtns').hidden=true;$('updbar').hidden=false;$('updst').textContent='جاري تنزيل التحديث… متقفلش البرنامج.';
+  var r=await window.desktop.downloadUpdate();if(r&&r.ok===false){updStarted=false;$('updbtns').hidden=false;$('updbar').hidden=true;$('updst').textContent=r.message||'تعذر تنزيل التحديث.'}};
+$('updno').onclick=function(){if(updStarted)return;try{window.desktop.dismissUpdate(updVer)}catch(e){}updClose()};
+$('updchk').onclick=async function(){var b=$('updchk');b.disabled=true;$('updmsg').textContent='جاري التحقق…';try{var r=await window.desktop.checkUpdate();$('updmsg').textContent=r.message||'';if(r.detail)$('updmsg').textContent+=' ('+r.detail+')'}catch(e){$('updmsg').textContent='تعذر التحقق من التحديثات.'}b.disabled=false};
+updUi();
+['go','shend','wadd','uadd','csave','tsave','sgo','aok','sendsms','democlean','demoload','bkrest','reset'].forEach(function(i){var e=$(i),f=e&&e.onclick;if(f)e.onclick=function(ev){if(!licOk())return toast(licMsg());return f.call(this,ev)}});
+refreshLic();setInterval(refreshLic,1800e3);
 var su0=S.users.filter(function(u){return String(u.id)===sid&&u.on})[0];
 document.body.classList.add('lo');
 if(su0){enter(su0);render();nav(location.hash.slice(1)||'dash')}else render();
