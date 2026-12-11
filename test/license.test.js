@@ -1,74 +1,56 @@
-'use strict';
-const fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
-const { createServer } = require('../license-server/server'); const { createLicense, fingerprint } = require('../license');
-let pass = 0, fail = 0; const ok = (n, c, i) => { if (c) pass++; else { fail++; console.log('FAIL', n, i || ''); } };
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'lc-')), DAY = 864e5;
-const app = createServer({ dataDir: tmp(), adminPassword: 'Test-Admin-Pass-123' });
-const adm = (P, m, p, b, t) => new Promise(r => { const d = b ? JSON.stringify(b) : ''; const q = http.request({ port: P, host: '127.0.0.1', method: m, path: p, headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(d), Authorization: t ? 'Bearer ' + t : '' } }, s => { let x = ''; s.on('data', c => x += c); s.on('end', () => r(JSON.parse(x))); }); q.end(d); });
-app.server.listen(0, '127.0.0.1', async () => {
-  const P = app.server.address().port, url = 'http://127.0.0.1:' + P, pem = app.publicPem; let clock = Date.now(); const now = () => clock;
-  const mk = (fp, extra) => createLicense(Object.assign({ dir: tmp(), serverUrl: url, publicKey: pem, fingerprint: fp.repeat(64), now }, extra || {}));
-  try {
-    ok('fingerprint stable + 64 hex', fingerprint() === fingerprint() && /^[0-9a-f]{64}$/.test(fingerprint()));
-    const A = mk('a'); let s = A.status(); ok('fresh install = 7-day trial', s.mode === 'trial' && s.daysLeft === 7, s);
-    await A.ensureTrial(); clock += 3 * DAY; s = A.status(); ok('trial counts down (4 days left)', s.mode === 'trial' && s.daysLeft === 4, s);
-    clock += 5 * DAY; ok('trial expires after 7 days', A.status().mode === 'trial-expired');
-    const A2 = mk('a'); await A2.ensureTrial(); ok('reinstall does not reset trial (server remembers)', A2.status().mode === 'trial-expired', A2.status());
-    const T = (await adm(P, 'POST', '/api/admin/login', { user: 'admin', password: 'Test-Admin-Pass-123' })).token;
-    const cu = await adm(P, 'POST', '/api/admin/customers', { name: 'عميل', phone: '01000000000', business: 'محل' }, T);
-    const iss = await adm(P, 'POST', '/api/admin/customers/' + cu.id + '/licenses', { fee: 1000, days: 30 }, T);
-    const real = () => Date.now(), F = mk('f', { now: real });
-    const at = (src, days, extra) => { const d = tmp(); fs.copyFileSync(src.file, path.join(d, 'license.json')); return createLicense(Object.assign({ dir: d, serverUrl: url, publicKey: pem, fingerprint: src.fingerprint(), now: () => Date.now() + days * DAY }, extra || {})); };
-    ok('wrong code rejected', !(await F.activate('AAAA-AAAA-AAAA-AAAA')).ok);
-    const r1 = await F.activate(iss.code); ok('activation -> active, 30 days, business name', r1.ok && r1.status.mode === 'active' && r1.status.daysLeft === 30 && r1.status.business === 'محل', r1);
-    const rb = await mk('b').activate(iss.code); ok('same code on 2nd device rejected', !rb.ok && /جهاز/.test(rb.error), rb);
-    const C = mk('c'); fs.copyFileSync(F.file, C.file); ok('license file copied to another device is rejected (fingerprint)', C.status().mode !== 'active', C.status());
-    const bad = JSON.parse(fs.readFileSync(F.file, 'utf8')); bad.license = bad.license.slice(0, -5) + 'AAAAA'; const D = mk('f'); fs.writeFileSync(D.file, JSON.stringify(bad)); ok('tampered token ignored', D.status().mode !== 'active');
-    const E = mk('f', { publicKey: require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }) }); fs.copyFileSync(F.file, E.file); ok('token from a different server key rejected', E.status().mode !== 'active');
-    ok('clock rolled back -> blocked', at(F, -20).status().mode === 'blocked' || (() => { const x = at(F, 0); x.status(); const y = createLicense({ dir: path.dirname(x.file), serverUrl: url, publicKey: pem, fingerprint: F.fingerprint(), now: () => Date.now() - 20 * DAY }); return y.status().mode === 'blocked'; })());
-    const lid = (await adm(P, 'GET', '/api/admin/licenses', null, T))[0].id;
-    await adm(P, 'POST', '/api/admin/licenses/' + lid + '/suspend', {}, T); await F.revalidate(); ok('suspension reaches the app', F.status().mode === 'suspended', F.status());
-    await adm(P, 'POST', '/api/admin/licenses/' + lid + '/resume', {}, T); await F.revalidate(); ok('resume reaches the app', F.status().mode === 'active');
-    await adm(P, 'POST', '/api/admin/licenses/' + lid + '/renew', { days: 10 }, T); await F.revalidate(); ok('renewal reaches the app (40 days)', F.status().daysLeft === 40, F.status());
-    ok('expired after the end date', at(F, 41).status().mode === 'expired');
-    await adm(P, 'POST', '/api/admin/licenses/' + lid + '/renew', { days: 100 }, T); await F.revalidate();
-    ok('31 days without server check: still active, not stale',at(F, 31).status().mode === 'active' && at(F, 31).status().stale === false);
-    ok('46 days without server check: still active (works offline) but flagged stale',at(F, 46).status().mode === 'active' && at(F, 46).status().stale === true);
-    ok('offline start keeps working (no server needed)', at(F, 0, { serverUrl: 'http://127.0.0.1:1' }).status().mode === 'active');
-    const N = createLicense({ dir: tmp(), serverUrl: '', publicKey: '', fingerprint: 'd'.repeat(64), now }); ok('unconfigured server: trial works, activation refused clearly', N.status().mode === 'trial' && !(await N.activate('X')).ok);
-    const off = createLicense({ dir: tmp(), serverUrl: 'http://127.0.0.1:1', publicKey: pem, fingerprint: 'e'.repeat(64), now }); ok('server unreachable -> clear error', /سيرفر|إنترنت/.test((await off.activate(iss.code)).error));
-    // ===== أوفلاين =====
-    const cu2 = await adm(P, 'POST', '/api/admin/customers', { name: 'عميل أوفلاين', phone: '01000000009', business: 'محل بعيد' }, T);
-    const iss2 = await adm(P, 'POST', '/api/admin/customers/' + cu2.id + '/licenses', { fee: 800, days: 60 }, T);
-    const O = mk('9', { now: real, serverUrl: 'http://127.0.0.1:1' }), req = O.requestCode();
-    ok('request code = fingerprint in 8 groups', /^([0-9a-f]{8}-){7}[0-9a-f]{8}$/.test(req), req);
-    ok('offline-activate needs admin auth', (await adm(P, 'POST', '/api/admin/offline-activate', { code: iss2.code, fingerprint: req })).error === 'سجّل دخول');
-    ok('offline-activate rejects bad device id', (await adm(P, 'POST', '/api/admin/offline-activate', { code: iss2.code, fingerprint: 'abc' }, T)).error !== undefined);
-    const offTok = await adm(P, 'POST', '/api/admin/offline-activate', { code: iss2.code, fingerprint: req }, T); ok('admin issues activation file for the device', !!offTok.token);
-    const oa = O.applyToken(offTok.token); ok('device with NO server access activates from the file', oa.ok && oa.status.mode === 'active' && oa.status.daysLeft === 60 && oa.status.business === 'محل بعيد', oa);
-    ok('offline-activated license never needs the server (400 days later only expiry matters)', at(O, 30, { serverUrl: '' }).status().mode === 'active' && at(O, 59, { serverUrl: '' }).status().stale === false && at(O, 61, { serverUrl: '' }).status().mode === 'expired');
-    ok('activation file is bound to its device', mk('8').applyToken(offTok.token).ok === false && /جهاز تاني/.test(mk('8').applyToken(offTok.token).error));
-    ok('same code cannot be activated for another device (even by admin)', !!(await adm(P, 'POST', '/api/admin/offline-activate', { code: iss2.code, fingerprint: mk('7').requestCode() }, T)).error);
-    ok('garbage / tampered file rejected', !O.applyToken('abc.def').ok && !O.applyToken(offTok.token.slice(0, -4) + 'AAAA').ok);
-    const lid2 = (await adm(P, 'GET', '/api/admin/licenses', null, T)).find(x => x.customerName === 'عميل أوفلاين').id;
-    await adm(P, 'POST', '/api/admin/licenses/' + lid2 + '/renew', { days: 30 }, T); const rt = await adm(P, 'POST', '/api/admin/licenses/' + lid2 + '/offline-token', {}, T);
-    ok('offline renewal: new file extends the license to 90 days', O.applyToken(rt.token).ok && O.status().daysLeft === 90, O.status());
-    ok('older file cannot roll the license back', O.applyToken(offTok.token).ok === false);
-    await adm(P, 'POST', '/api/admin/licenses/' + lid2 + '/suspend', {}, T); const st = await adm(P, 'POST', '/api/admin/licenses/' + lid2 + '/offline-token', {}, T); O.applyToken(st.token); ok('offline suspension delivered by file', O.status().mode === 'suspended'); await adm(P, 'POST', '/api/admin/licenses/' + lid2 + '/resume', {}, T); O.applyToken((await adm(P, 'POST', '/api/admin/licenses/' + lid2 + '/offline-token', {}, T)).token);
-    // كود استعادة أوفلاين لكلمة المرور
-    const rc1 = await adm(P, 'POST', '/api/admin/licenses/' + lid2 + '/recovery-offline', {}, T); ok('offline recovery code: 8 digits', /^\d{8}$/.test(rc1.code) && rc1.counter === 1, rc1);
-    ok('recovery works with no server', O.recover(rc1.code).ok === true);
-    ok('recovery code is single-use', O.recover(rc1.code).ok === false);
-    const rc2 = await adm(P, 'POST', '/api/admin/licenses/' + lid2 + '/recovery-offline', {}, T), rc3 = await adm(P, 'POST', '/api/admin/licenses/' + lid2 + '/recovery-offline', {}, T);
-    ok('newer code works, then older unused code is dead', O.recover(rc3.code).ok === true && O.recover(rc2.code).ok === false);
-    const rc4 = await adm(P, 'POST', '/api/admin/licenses/' + lid2 + '/recovery-offline', {}, T);
-    ok('code from another device is useless', (() => { const x = mk('9', { now: real }); fs.copyFileSync(O.file, x.file); const y = createLicense({ dir: path.dirname(x.file), serverUrl: '', publicKey: pem, fingerprint: '6'.repeat(64), now: real }); return y.recover(rc4.code).ok === false; })());
-    ok('code expires after ~2 days', at(O, 3).recover(rc4.code).ok === false);
-    ok('fresh code still valid next day', at(O, 1).recover(rc4.code).ok === true);
-    const rc5 = await adm(P, 'POST', '/api/admin/licenses/' + lid2 + '/recovery-offline', {}, T); let bad5 = []; for (let i = 0; i < 6; i++) bad5.push(O.recover('0000000' + i).ok);
-    ok('5 wrong attempts lock recovery for 15 minutes (even the right code)', bad5.every(x => x === false) && O.recover(rc5.code).ok === false && /محاولات/.test(O.recover(rc5.code).error));
-    ok('recovery not available without a license', !mk('5').recover(rc5.code).ok);
-    const sv = require('../license-server/server'); ok('server and client compute the same recovery code', sv.recCode('ab', 'cd', 3, 20000) === require('../license').recCode('ab', 'cd', 3, 20000));
-  } catch (e) { fail++; console.log('EXCEPTION', e); }
-  console.log(`license.js ${pass}/${pass + fail} passed`); app.server.close(); process.exit(fail ? 1 : 0);
-});
+// اختبار محرك الترخيص (NM2 / NMT1) — يستخرج المحرك من app/index.html ويجرّبه بتواريخ مختلفة
+const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
+const a = html.indexOf('/* license / NM2 */'), b = html.indexOf('function licv()');
+if (a < 0 || b < 0) throw new Error('engine block not found');
+const kp = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+const priv = kp.privateKey.export({ format: 'jwk' });
+const pub = Buffer.concat([Buffer.from([4]), Buffer.from(priv.x, 'base64url'), Buffer.from(priv.y, 'base64url')]).toString('base64url');
+const src = html.slice(a, b).replace(/var LIC_PUB='[^']*'/, "var LIC_PUB='" + pub + "'");
+const sign = (p, tag) => { const pb = Buffer.from(JSON.stringify(p)).toString('base64url'); const sig = crypto.sign('sha256', Buffer.from(pb), { key: kp.privateKey, dsaEncoding: 'ieee-p1363' }); return tag + '.' + pb + '.' + sig.toString('base64url'); };
+let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } };
+const files = { a: null }; const DEV = 'AAAA-BBBB-CCCC-DDDD';
+function boot(S) {
+  const ctx = { window: { desktop: { deviceInfo: async () => ({ id: DEV, host: 'PC', os: 'Win' }), licGet: async () => files.a, licPut: async (s) => { files.a = JSON.parse(JSON.stringify(s)); return true; } } }, S, save() {}, crypto: crypto.webcrypto, atob, btoa, TextEncoder, TextDecoder, Date, Math, Object, Array, Set, JSON, String, Number, Uint8Array, console };
+  vm.createContext(ctx); vm.runInContext(src, ctx); return ctx;
+}
+const at = (ctx, iso) => { ctx.NOWF = () => new Date(iso + 'T12:00:00'); };
+const run = (ctx, code) => vm.runInContext(code, ctx);
+(async () => {
+  let S = {}, c = boot(S); at(c, '2026-12-01'); await run(c, 'loadLicense()');
+  ok(c.LIC.state === 'trial' && c.LIC.trialLeft === 7, 'trial starts with 7 days'); ok(run(c, 'licOk()'), 'trial writable');
+  at(c, '2026-12-07'); await run(c, 'loadLicense()'); ok(c.LIC.state === 'trial' && c.LIC.trialLeft === 1, 'day 6 trial left 1');
+  at(c, '2026-12-08'); await run(c, 'loadLicense()'); ok(c.LIC.state === 'trial_expired' && !run(c, 'licOk()'), 'trial expired -> read only');
+  // امتداد التجربة
+  const ext = (o) => sign(Object.assign({ v: 1, k: 'ext', dev: DEV, days: 3, sn: 'T1', iat: '2026-12-08', exp: '2026-12-20' }, o), 'NMT1');
+  let r = await run(c, 'activateCode(' + JSON.stringify(ext({ dev: 'FFFF-FFFF-FFFF-FFFF' })) + ')'); ok(!r.ok, 'ext other device rejected');
+  r = await run(c, 'activateCode(' + JSON.stringify(ext({ exp: '2026-12-01' })) + ')'); ok(!r.ok, 'ext expired code rejected');
+  r = await run(c, 'activateCode(' + JSON.stringify(ext({}).slice(0, -3) + 'abc') + ')'); ok(!r.ok, 'ext bad signature rejected');
+  r = await run(c, 'activateCode(' + JSON.stringify(ext({})) + ')'); ok(r.ok && c.LIC.state === 'trial' && c.LIC.trialLeft === 3, 'ext +3 days from today: ' + r.message);
+  r = await run(c, 'activateCode(' + JSON.stringify(ext({})) + ')'); ok(!r.ok, 'ext reuse rejected');
+  // NM2
+  const lic = (o) => sign(Object.assign({ v: 2, dev: DEV, plan: 'basic', center: 'محل', br: 'رئيسي', sn: 'S1', iat: '2026-12-08', exp: '2027-01-07', mu: 2, mc: 3, wa: 0, feat: ['sms'] }, o), 'NM2');
+  r = await run(c, 'activateCode("NM2.bad.bad")'); ok(!r.ok, 'garbage rejected');
+  r = await run(c, 'activateCode(' + JSON.stringify(lic({ dev: 'FFFF-FFFF-FFFF-FFFF' })) + ')'); ok(!r.ok, 'other device rejected');
+  r = await run(c, 'activateCode(' + JSON.stringify(lic({ exp: '2026-12-01', sn: 'S0' })) + ')'); ok(!r.ok, 'expired code rejected');
+  r = await run(c, 'activateCode(' + JSON.stringify(lic({ st: '2026-12-20', sn: 'S9' })) + ')'); ok(!r.ok && /يبدأ/.test(r.message), 'future start rejected');
+  const code1 = lic({}); r = await run(c, 'activateCode(' + JSON.stringify(code1) + ')'); ok(r.ok && c.LIC.state === 'active' && c.LIC.daysLeft === 30, 'activate ok: ' + r.message);
+  r = await run(c, 'activateCode(' + JSON.stringify(code1) + ')'); ok(!r.ok, 'same code twice rejected');
+  r = await run(c, 'activateCode(' + JSON.stringify(ext({ sn: 'T2' })) + ')'); ok(!r.ok, 'ext rejected while active');
+  ok(run(c, 'licLimit("mc")') === 3 && run(c, 'licLimit("mu")') === 2, 'limits applied');
+  ok(run(c, 'hasFeat("sms")') && !run(c, 'hasFeat("rep")'), 'basic plan: only opened features');
+  // سماح ثم قراءة فقط
+  at(c, '2027-01-07'); await run(c, 'loadLicense()'); ok(c.LIC.state === 'active', 'last day active');
+  at(c, '2027-01-08'); await run(c, 'loadLicense()'); ok(c.LIC.state === 'grace' && run(c, 'licOk()') && c.LIC.daysLeft === 3, 'grace day1 writable, 3 left');
+  at(c, '2027-01-10'); await run(c, 'loadLicense()'); ok(c.LIC.state === 'grace' && c.LIC.daysLeft === 1, 'grace last day');
+  at(c, '2027-01-11'); await run(c, 'loadLicense()'); ok(c.LIC.state === 'expired' && !run(c, 'licOk()'), 'after grace -> read only');
+  ok(run(c, 'licLimit("mc")') === 0 && run(c, 'hasFeat("rep")'), 'read-only: no limits, viewing allowed');
+  // تجديد
+  r = await run(c, 'activateCode(' + JSON.stringify(lic({ sn: 'S2', plan: 'pro', exp: '2027-02-10', feat: undefined })) + ')'); ok(r.ok && c.LIC.state === 'active' && run(c, 'hasFeat("rep")'), 'renewal (pro) works: ' + r.message);
+  // استمرارية الحالة وعدم إعادة التجربة
+  S = {}; c = boot(S); at(c, '2027-01-12'); await run(c, 'loadLicense()'); ok(c.LIC.state === 'active', 'state persists from files even if data is wiped');
+  // تلاعب بالتاريخ
+  at(c, '2027-01-05'); await run(c, 'loadLicense()'); ok(c.LIC.state === 'tamper' && !run(c, 'licOk()'), 'clock rollback -> tamper');
+  r = await run(c, 'activateCode(' + JSON.stringify(lic({ sn: 'S3' })) + ')'); ok(!r.ok, 'no activation during tamper');
+  console.log(fail ? 'FAILED ' + fail : 'ALL PASSED', '(' + pass + ' checks)'); process.exit(fail ? 1 : 0);
+})().catch((e) => { console.log('ERROR', e); process.exit(1); });
