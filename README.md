@@ -68,14 +68,16 @@ GitHub هيطلب تسجيل دخول من المتصفح (أو Personal Access 
 افتح Actions ← التشغيل الأحمر ← الخطوة الي عليها ✖ ← انسخ آخر 30 سطر وابعتهم.
 
 
-## ٩) سيرفر الترخيص والتفعيل
-شوف `license-server/README.md`. باختصار: شغّل السيرفر ورا HTTPS، ثم `node license-server/tools/make-config.js https://رابطك` **قبل** ما تشغّل Build على GitHub، عشان البرنامج يعرف السيرفر والمفتاح العام. من غير كده البرنامج بيشتغل 7 أيام تجريبي ويرفض التفعيل برسالة واضحة.
-
+## ٩) نظام الترخيص (NM2)
+تجربة 7 أيام ← اشتراك بكود `NM2` مربوط برقم الجهاز ولمرة واحدة ← سماح 3 أيام بعد الانتهاء ← **قراءة فقط** (عرض وطباعة ونسخة احتياطية، من غير إضافة). العميل بيبعت «طلب اشتراك» من الإعدادات (فيه رقم الجهاز) على واتساب، وانت بتصدر الكود من `license-generator.html` (ملف خاص بيك فيه المفتاح الخاص — **متترفعش على GitHub**). كود `NMT1` بيزوّد أيام للتجربة بس. المولّد فيه تجديد بنفس الباقة وتذكير واتساب وتتبع مدفوعات وإيصال PDF.
 ## ١٠) الاختبارات
-`npm install` ثم `npm test` (سيرفر الترخيص + وحدة الترخيص). الـ workflow بيشغّلها قبل البناء.
+`npm install` ثم `npm test` (اختبار محرك الترخيص). الـ workflow بيشغّلها قبل البناء.
 
 ## ١١) تحديث البرنامج (حالياً يدوي)
 التحديث التلقائي من GitHub Releases لسه مش مفعّل (مذكور في DEVELOPMENT_PROGRESS.md). لحد ما يتنفذ: حمّل نسخة Setup الجديدة وثبّتها فوق القديمة؛ البيانات في `Documents\CashTech-Data` مش بتتأثر، وبيتعمل لها نسخة احتياطية تلقائية أول تشغيل في اليوم.
 
 ## ١٢) ملفات المشروع
-`main.js` `preload.js` `store.js` `license.js` (البرنامج) · `app/index.html` (الواجهة) · `license-server/` · `docs/DATABASE.md` · `CHANGELOG.md` · `DEVELOPMENT_PROGRESS.md`.
+`main.js` `preload.js` `store.js` (البرنامج) · `app/index.html` (الواجهة) · `docs/DATABASE.md` · `CHANGELOG.md` · `DEVELOPMENT_PROGRESS.md`.
+
+## التحديث التلقائي
+النسخة المثبّتة بتتحقق من آخر Release على GitHub (amr-101/wallet-cash-desktop) عند التشغيل كل 6 ساعات، وبتعرض «يوجد تحديث متاح». للنشر: Actions ← Build Windows Installer ← Run workflow ← اكتب الإصدار وفعّل publish، أو ارفع Tag بالشكل `v1.2.7`. اتأكد إن الـ Release فيه `Setup` و`latest.yml` و`.blockmap`. مع كل إصدار: ارفع `version` وأضف إدخال في `CHANGELOG` داخل `app/index.html`.

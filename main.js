@@ -3,7 +3,8 @@ const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { createStore } = require('./store');
-const { createLicense } = require('./license');
+const crypto = require('crypto');
+const os = require('os');
 
 app.setName('CashTech');
 // توفير رامات وتوافق مع الأجهزة القديمة
@@ -14,12 +15,82 @@ app.commandLine.appendSwitch('disk-cache-size', String(20 * 1024 * 1024));
 
 let win = null;
 let store = null;
-let lic = null;
-// إعداد الترخيص: license-config.json جوه الفولدر (أو فولدر البيانات) فيه {serverUrl, publicKey}
-function readConfig(dir) {
-  let c = {};
-  for (const f of [path.join(__dirname, 'license-config.json'), path.join(dir, 'license-config.json')]) { try { c = Object.assign(c, JSON.parse(fs.readFileSync(f, 'utf8'))); } catch (e) {} }
-  return c;
+// ---- الترخيص (NM2): رقم الجهاز + حفظ حالة التجربة/الكود في مكانين خارج ملف البيانات ----
+const licFiles = () => [path.join(app.getPath('userData'), 'license.json'), path.join(app.getPath('appData'), 'CashTechLic', 'state.json')];
+const readJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
+const mergeLicMain = (a, b) => {
+  if (!a || !b) return a || b || {};
+  const o = Object.assign({}, b, a);
+  o.trialStart = [a.trialStart, b.trialStart].filter(Boolean).sort()[0] || '';
+  o.lastSeen = [a.lastSeen, b.lastSeen].filter(Boolean).sort().pop() || '';
+  o.used = [...new Set([...(a.used || []), ...(b.used || [])])];
+  o.license = a.license || b.license || '';
+  o.ext = Math.max(a.ext || 0, b.ext || 0);
+  return o;
+};
+const devFiles = () => [path.join(app.getPath('userData'), 'device.json'), path.join(app.getPath('appData'), 'CashTechLic', 'device.json')];
+function deviceId() {
+  const saved = readJson(devFiles()[0]) || readJson(devFiles()[1]);
+  if (saved && saved.id) return saved.id;
+  const macs = Object.values(os.networkInterfaces()).reduce((x, y) => x.concat(y || []), []).filter(i => i && !i.internal && i.mac && i.mac !== '00:00:00:00:00:00').map(i => i.mac).sort();
+  const raw = [os.platform(), os.arch(), (os.cpus()[0] || {}).model || '', os.hostname(), macs[0] || '', os.userInfo().username].join('|');
+  const hex = crypto.createHash('sha256').update(raw).digest('hex').slice(0, 16).toUpperCase();
+  const id = hex.match(/.{4}/g).join('-');
+  for (const f of devFiles()) { try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify({ id })); } catch (e) {} }
+  return id;
+}
+function setupLicenseIpc() {
+  ipcMain.handle('device-info', () => ({ id: deviceId(), host: os.hostname(), os: os.type() + ' ' + os.release() + ' ' + os.arch() }));
+  ipcMain.handle('lic-get', () => licFiles().map(readJson).reduce((acc, x) => mergeLicMain(acc, x), null) || {});
+  ipcMain.handle('lic-put', (e, st) => { for (const f of licFiles()) { try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(st)); } catch (x) {} } return true; });
+}
+
+// ---- التحديث التلقائي (GitHub Releases) — بيشتغل في النسخة المثبّتة فقط، وأي فشل مبيأثرش على البرنامج ----
+let autoUpdater = null, manualCheck = false, downloading = false;
+const dismissedVersions = new Set();
+const sendUpdate = msg => { try { if (win && !win.isDestroyed()) win.webContents.send('update', msg); } catch (e) {} };
+function explainUpdateError(e) {
+  const m = String((e && (e.message || e.code)) || e || '');
+  try { fs.appendFileSync(path.join(app.getPath('userData'), 'update.log'), '[' + new Date().toISOString() + '] ' + m.slice(0, 600) + '\n'); } catch (x) {}
+  let message = 'تعذر التحقق من التحديثات.';
+  if (/ENOENT.*app-update|app-update\.yml/i.test(m)) message = 'النسخة دي مبنية من غير إعدادات التحديث. ابنِها من GitHub Actions بعد آخر تعديل وثبّتها.';
+  else if (/404|Cannot find latest|latest\.yml|No published versions|Unable to find latest version/i.test(m)) message = 'مفيش إصدار منشور على GitHub: يا إما لسه ما اتنشرش Release (Tag زي v1.2.6)، أو الـ repository خاص، أو ملف latest.yml مش موجود في الإصدار.';
+  else if (/401|403|rate limit/i.test(m)) message = 'GitHub رفض الطلب: ممكن الـ repository يكون خاص أو عدّيت حد الطلبات.';
+  else if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|ECONNRESET|EAI_AGAIN|ERR_INTERNET|ERR_NAME|ERR_CONNECTION|net::/i.test(m)) message = 'مقدرتش أوصل لـ GitHub. اتأكد من الإنترنت وإن الجدار الناري أو الـ VPN مش بيمنع github.com.';
+  return { ok: false, message, detail: m.replace(/\s+/g, ' ').slice(0, 220) };
+}
+function setupAutoUpdate() {
+  if (!app.isPackaged) return;
+  try { ({ autoUpdater } = require('electron-updater')); } catch (e) { return; }
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = false;
+  autoUpdater.on('update-available', info => { if (manualCheck || !dismissedVersions.has(info.version)) sendUpdate({ type: 'available', version: info.version }); });
+  autoUpdater.on('download-progress', p => sendUpdate({ type: 'progress', percent: Math.round(p.percent || 0) }));
+  autoUpdater.on('update-downloaded', info => { downloading = false; sendUpdate({ type: 'ready', version: info.version }); });
+  autoUpdater.on('error', e => { const r = explainUpdateError(e); if (downloading) { downloading = false; sendUpdate({ type: 'error', message: r.message }); } });
+  const check = () => autoUpdater.checkForUpdates().catch(() => {});
+  setTimeout(check, 15000);
+  setInterval(check, 6 * 3600 * 1000);
+}
+function setupUpdateIpc() {
+  ipcMain.handle('app-info', () => ({ version: app.getVersion(), packaged: app.isPackaged }));
+  ipcMain.handle('check-update', async () => {
+    if (!autoUpdater) return { ok: false, message: 'التحديث التلقائي بيشتغل في النسخة المثبّتة على ويندوز فقط.' };
+    try {
+      manualCheck = true;
+      const r = await autoUpdater.checkForUpdates();
+      const v = r && r.updateInfo && r.updateInfo.version;
+      const available = !!(r && (r.isUpdateAvailable !== undefined ? r.isUpdateAvailable : (v && v !== app.getVersion())));
+      return available ? { ok: true, available: true, version: v, message: 'فيه إصدار جديد ' + v + '.' } : { ok: true, available: false, message: 'أنت بتستخدم أحدث إصدار.' };
+    } catch (e) { return explainUpdateError(e); } finally { manualCheck = false; }
+  });
+  ipcMain.handle('update-download', async () => {
+    if (!autoUpdater || downloading) return { ok: false };
+    downloading = true;
+    try { await autoUpdater.downloadUpdate(); return { ok: true }; } catch (e) { downloading = false; return explainUpdateError(e); }
+  });
+  ipcMain.handle('update-install', () => { if (autoUpdater) autoUpdater.quitAndInstall(true, true); });
+  ipcMain.handle('update-dismiss', (e, v) => { if (v) dismissedVersions.add(String(v)); });
 }
 
 // مكان ملف قاعدة البيانات: جنب البرنامج لو Portable، وإلا في Documents\CashTech-Data
@@ -50,15 +121,9 @@ if (!app.requestSingleInstanceLock()) {
     ipcMain.handle('cash:backup', (e, reason) => { try { return store.backup(reason); } catch (x) { return { ok: false }; } });
     ipcMain.handle('cash:openBackups', () => shell.openPath(store.dir));
     ipcMain.handle('cash:info', () => store.info());
-    const cfg = readConfig(store.dir);
-    lic = createLicense({ dir: store.dir, serverUrl: cfg.serverUrl || '', publicKey: cfg.publicKey || '' });
-    ipcMain.handle('cash:license', () => lic.status());
-    ipcMain.handle('cash:activate', (e, code) => lic.activate(code));
-    ipcMain.handle('cash:applytoken', (e, t) => lic.applyToken(t));
-    ipcMain.handle('cash:recover', (e, c) => lic.recover(c));
-    ipcMain.handle('cash:requestcode', () => lic.requestCode());
-    lic.ensureTrial().then(() => lic.revalidate());
-    setInterval(() => { lic.ensureTrial().then(() => lic.revalidate()); }, 6 * 3600 * 1000);
+    setupLicenseIpc();
+    setupUpdateIpc();
+    setupAutoUpdate();
     // نسخة احتياطية تلقائية لو آخر نسخة أقدم من 24 ساعة
     try { if (fs.existsSync(store.file) && Date.now() - store.info().lastMs > 24 * 3600 * 1000) store.backup('auto'); } catch (e) {}
 

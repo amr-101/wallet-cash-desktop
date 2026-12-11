@@ -6,9 +6,13 @@ contextBridge.exposeInMainWorld('desktop', {
   backup: reason => ipcRenderer.invoke('cash:backup', reason || 'manual'),
   openBackups: () => ipcRenderer.invoke('cash:openBackups'),
   info: () => ipcRenderer.invoke('cash:info'),
-  license: () => ipcRenderer.invoke('cash:license'),
-  activate: code => ipcRenderer.invoke('cash:activate', String(code || '')),
-  applyToken: t => ipcRenderer.invoke('cash:applytoken', String(t || '')),
-  recover: c => ipcRenderer.invoke('cash:recover', String(c || '')),
-  requestCode: () => ipcRenderer.invoke('cash:requestcode')
+  deviceInfo: () => ipcRenderer.invoke('device-info'),
+  licGet: () => ipcRenderer.invoke('lic-get'),
+  licPut: st => ipcRenderer.invoke('lic-put', st),
+  getInfo: () => ipcRenderer.invoke('app-info'),
+  checkUpdate: () => ipcRenderer.invoke('check-update'),
+  downloadUpdate: () => ipcRenderer.invoke('update-download'),
+  installUpdate: () => ipcRenderer.invoke('update-install'),
+  dismissUpdate: v => ipcRenderer.invoke('update-dismiss', v),
+  onUpdate: cb => { ipcRenderer.on('update', (e, msg) => cb(msg)); }
 });
