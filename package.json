@@ -55,10 +55,9 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "buildUniversalInstaller": false,
       "deleteAppDataOnUninstall": false,
       "createDesktopShortcut": true,
-      "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
+      "artifactName": "${productName}-Setup-${version}.${ext}"
     },
     "portable": {
       "artifactName": "${productName}-Portable-${version}-${arch}.${ext}"
