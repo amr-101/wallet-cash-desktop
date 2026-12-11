@@ -1,6 +1,6 @@
 // اختبار حساب رسوم التحويل (1 ج ثابتة / إنستا باي 0.1% بحد أدنى 0.5 وأقصى 20)
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 const src = html.match(/var TRF=.*?\n/)[0] + html.match(/function trFee.*?\n/)[0];
 const ctx = { r2: x => Math.round(x * 100) / 100, Math }; vm.createContext(ctx); vm.runInContext(src, ctx);
 const f = (t, a) => vm.runInContext('trFee(' + JSON.stringify({ type: t }) + ',' + a + ')', ctx);

@@ -1,6 +1,6 @@
 // اختبار محرك الترخيص (NM2 / NMT1) — يستخرج المحرك من app/index.html ويجرّبه بتواريخ مختلفة
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
-const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 const a = html.indexOf('/* license / NM2 */'), b = html.indexOf('function licv()');
 if (a < 0 || b < 0) throw new Error('engine block not found');
 const kp = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
