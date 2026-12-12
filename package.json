@@ -1,7 +1,7 @@
 {
   "name": "cash-tech-desktop",
   "productName": "CashTech",
-  "version": "1.2.6",
+  "version": "1.3.7",
   "description": "Cash Tech",
   "main": "main.js",
   "author": "Amr Yousri",
@@ -10,11 +10,12 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win --ia32 --x64 --publish never",
-    "test": "node test/license.test.js && node test/fee.test.js"
+    "test": "node test/license.test.js && node test/fee.test.js && node test/commission.test.js && node test/app.e2e.test.js && node test/sms.test.js && node test/agents.test.js && node test/system.test.js && node test/app.fuzz.test.js"
   },
   "devDependencies": {
     "electron": "22.3.27",
-    "electron-builder": "24.13.3"
+    "electron-builder": "24.13.3",
+    "jsdom": "22.1.0"
   },
   "build": {
     "appId": "com.amryousri.cashtech",
@@ -25,6 +26,7 @@
       "main.js",
       "preload.js",
       "store.js",
+      "sms-server.js",
       "app/**/*",
       "build/icon.png"
     ],
