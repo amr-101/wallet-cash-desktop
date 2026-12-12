@@ -51,14 +51,22 @@ const ops={
  codel:()=>{E("nav('com')");const b=$('col').querySelector('[data-cod]');if(!b)return;b.click();$('af').value='x';click('aok')},
  rc:()=>{E("nav('recon')");const w=pick([5,6]);set('rcw',String(w));set('rcb',String(Math.max(0,Math.round((E('W('+w+').bal')+ri(-30,30))*100)/100)));click('rcgo');if($('askm').classList.contains('on'))click('aok')},
  txdel:()=>{E("nav('tx')");const b=$('list').querySelectorAll('[data-d]');if(!b.length)return;b[ri(0,Math.min(b.length-1,5))].click();if($('askm').classList.contains('on')){$('af').value='x';click('aok')}},
+ // 1.4.0: تعديل/إلغاء/استرجاع
+ txed:()=>{E("nav('tx')");const b=$('list').querySelectorAll('[data-ed]');if(!b.length)return;b[ri(0,Math.min(b.length-1,5))].click();if(!$('gmod').classList.contains('on'))return;if(!$('g_am').disabled)set('g_am',String(ri(10,3000)));if(!$('g_cm').disabled)set('g_cm',String(ri(0,25)));if($('g_fe')&&!$('g_fe').disabled)set('g_fe',String(ri(0,15)));set('g_why','fz');click('gok');if($('gmod').classList.contains('on'))click('gno')},
+ exped:()=>{E("nav('exp')");const b=$('elist').querySelectorAll('[data-ee]');if(!b.length)return;b[ri(0,Math.min(b.length-1,4))].click();set('g_ea',String(ri(1,150)));set('g_why','fz');click('gok');if($('gmod').classList.contains('on'))click('gno')},
+ expdel:()=>{E("nav('exp')");const b=$('elist').querySelectorAll('[data-e]');if(!b.length)return;b[ri(0,Math.min(b.length-1,4))].click();if($('askm').classList.contains('on')){$('af').value='fz';click('aok')}},
+ cmx:()=>{E("nav('cashmv')");const b=$('cmlist').querySelectorAll('[data-cmx]');if(!b.length)return;const id=+b[ri(0,b.length-1)].getAttribute('data-cmx');$('cmlist').querySelector('[data-cmx="'+id+'"]').click();if($('askm').classList.contains('on')){$('af').value='fz';click('aok')}if(E("!!(S.cm.find(m=>m.id=="+id+")||{}).cx"))capBase-=E("S.cm.find(m=>m.id=="+id+").d")},
+ vcx:()=>{const p=pick(CUS.concat([SUP]));E("nav('party')");E("PT.sel="+p+";ptv()");const b=$('ptd2').querySelectorAll('[data-vcx]');if(!b.length)return;b[ri(0,b.length-1)].click();if($('askm').classList.contains('on')){$('af').value='fz';click('aok')}},
+ mox:()=>{E("nav('mach')");const b=$('mol').querySelectorAll('[data-mox]');if(!b.length)return;b[ri(0,Math.min(b.length-1,4))].click();if($('askm').classList.contains('on')){$('af').value='fz';click('aok')}},
+ binres:()=>{E("nav('set')");E("binUi()");const b=$('binl').querySelectorAll('[data-bb]');if(!b.length)return;b[ri(0,b.length-1)].click()},
  topup:()=>{const a=ri(500,5000);E("cashMv('in',"+a+",'تمويل','')");capBase+=a},
 };
 const keys=Object.keys(ops);
 for(let i=0;i<NOPS;i++){const k=pick(keys);op(k,ops[k])}
 const cnt={};names.forEach(n=>cnt[n]=(cnt[n]||0)+1);
-const done={sales:E('S.sl.filter(s=>!s.ret).length'),rets:E('S.sl.filter(s=>s.ret).length'),tx:E('S.tx.length'),mo:E('S.mo.length'),agf:E("S.mf.filter(x=>x.ag).length"),lk:E("S.tx.filter(x=>x.lk&&!x.del).length"),co:E('(S.co||[]).length'),rc:E('(S.rc||[]).length'),vch:E('S.vc.length'),pu:E('S.pu.length')};
+const done={sales:E('S.sl.filter(s=>!s.ret).length'),rets:E('S.sl.filter(s=>s.ret).length'),tx:E('S.tx.length'),mo:E('S.mo.length'),agf:E("S.mf.filter(x=>x.ag).length"),lk:E("S.tx.filter(x=>x.lk&&!x.del).length"),co:E('(S.co||[]).length'),rc:E('(S.rc||[]).length'),ed:E('S.tx.filter(x=>x.eh).length'),bin:E('(S.bin||[]).length'),cx:E('S.cm.filter(m=>m.cx).length+S.vc.filter(v=>v.cx).length'),vch:E('S.vc.length'),pu:E('S.pu.length')};
 console.log('seed',SEED,'ops',JSON.stringify(cnt),'effective',JSON.stringify(done));
-ok(done.sales>5&&done.tx>5&&done.mo>3&&done.agf>3&&done.vch>5&&done.pu>3&&done.lk>3&&done.co>3&&done.rc>3,'fuzz exercised the flows');
+ok(done.sales>5&&done.tx>5&&done.mo>3&&done.agf>3&&done.vch>5&&done.pu>3&&done.lk>3&&done.co>3&&done.rc>3&&done.ed>2&&done.cx>5,'fuzz exercised the flows');
 // persistence roundtrip
 const snap=E('JSON.stringify(S)');E("S=JSON.parse("+JSON.stringify(snap)+");render()");audit('roundtrip');
 E("nav('rep')");['all','agents','cap','parties','mach','sales','bal'].forEach(t=>{set('rt',t);click('rgo');ok($('rout').innerHTML.length>10,'report '+t)});
