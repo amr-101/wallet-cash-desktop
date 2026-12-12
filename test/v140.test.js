@@ -12,11 +12,11 @@ const answer=v=>{if(v!=null)$('af').value=v;click('aok')};
 ok(errs.length===0,'load errors '+errs.join('|'));
 E("S.users=[{id:900,name:'admin',role:'admin',on:true},{id:901,name:'staff',role:'staff',on:true}];S.nid=1000;S.wallets.push({id:5,type:'vf',name:'VF',phone:'01000000000',bal:8000,open:8000,lim:{sd:1e6,rd:1e6,sm:1e7,rm:1e7},u0:{ts:Date.now(),sd:0,rd:0,sm:0,rm:0}},{id:6,type:'ip',name:'IP',phone:'ip@x',bal:5000,open:5000,lim:{sd:1e6,rd:1e6,sm:1e7,rm:1e7},u0:{ts:Date.now(),sd:0,rd:0,sm:0,rm:0}});fillW();me=S.users[0];enter(me)");
 set('sh0','5000');click('shgo');set('shxw','افتتاح');click('shgo');ok(E('!!S.shift'),'shift opened');E("nav('dash')");audit('start');
-const cash=()=>E('S.cash'),bal=w=>E('W('+w+').bal'),r2=v=>Math.round(v*100)/100,hid=id=>{let e=$(id);while(e&&e.tagName!=='SECTION')e=e.parentNode;return !e||e.hidden};
+const cash=()=>E('S.cash'),bal=w=>E('W('+w+').bal'),r2=v=>Math.round(v*100)/100,hid=id=>{let e=$(id);while(e&&e.tagName!=='SECTION')e=e.parentNode;return !e||e.hidden||e.classList.contains('pthide')};
 const asStaff=()=>E("me=S.users[1];enter(me)"),asAdmin=()=>E("me=S.users[0];enter(me)");
 
 // ===== 1) الإصدار =====
-ok(E('APPV')==='1.4.0','APPV 1.4.0');ok(E('CHANGELOG[0].v')==='1.4.0','in-app changelog 1.4.0');
+const PV=require('../package.json').version;ok(E('APPV')===PV,'APPV = package.json '+PV);ok(E('CHANGELOG[0].v')===PV,'in-app changelog '+PV);
 
 // ===== 2) القائمة: الأساسي + المزيد =====
 ok(!$('n-more').hidden,'more button shown');ok($('n-mach').classList.contains('nmore')&&!$('n-send').classList.contains('nmore'),'machines under more, send pinned');
@@ -26,12 +26,22 @@ E("nav('set')");$('scr_mach').checked=true;$('scr_send').checked=false;click('sc
 E("nav('set')");click('scrauto');ok(E('S.ui.nav===undefined'),'nav back to auto');E("nav('set')");$('uihelp').checked=false;click('scrsave');ok(W.document.body.classList.contains('nohelp'),'help icons can be hidden');click('scrauto');ok(!W.document.body.classList.contains('nohelp'),'help back on');
 E("nav('dash')");
 
-// ===== 3) تبويبات الإعدادات =====
-E("nav('set')");ok(E('stab')==='gen'&&!hid('h-pm')&&!hid('h-scr')&&hid('h-cm')&&hid('h-us')&&hid('h-th'),'general tab only');
-$('stb').querySelector('[data-st="users"]').click();ok(!hid('h-us')&&!hid('h-pp')&&!hid('h-ro')&&hid('h-pm'),'users tab');
-$('stb').querySelector('[data-st="money"]').click();ok(!hid('h-ct')&&!hid('h-fe')&&hid('h-us'),'money tab');
-$('stb').querySelector('[data-st="adv"]').click();ok(!hid('h-sl')&&!hid('h-dm')&&!hid('h-dt'),'advanced tab');$('stb').querySelector('[data-st="gen"]').click();
-ok(!hid('stabs'),'tab bar visible');E("nav('dash')");ok(hid('h-pm'),'settings hidden outside settings');
+// ===== 3) عنوان كل شاشة + تبويبات فوق (1.4.1) =====
+const tab=t=>$('ptb').querySelector('[data-pt="'+t+'"]'),tabs=()=>[].map.call($('ptb').children,b=>b.getAttribute('data-pt')).join(',');
+E("nav('set')");ok($('pht').textContent==='الإعدادات'&&$('phs').textContent.includes('النسخ الاحتياطي'),'settings page title + subtitle');ok(!$('ptb').hidden&&tabs()==='store,look,users,perm,money,sms,data,lic,bin','settings tabs: '+tabs());
+ok(E('stab')==='store'&&tab('store').getAttribute('aria-selected')==='true'&&!hid('h-pm')&&hid('h-scr')&&hid('h-cm')&&hid('h-us')&&hid('h-th')&&hid('h-bin'),'store tab only');
+tab('users').click();ok(!hid('h-us')&&hid('h-pp')&&hid('h-pm')&&E('stab')==='users','users tab');tab('perm').click();ok(!hid('h-pp')&&!hid('h-ro')&&hid('h-us'),'permissions + roles tab');
+tab('money').click();ok(!hid('h-cm')&&!hid('h-ct')&&!hid('h-fe')&&hid('h-pp'),'money tab');tab('sms').click();ok(!hid('h-sl')&&hid('h-cm'),'sms tab');tab('data').click();ok(!hid('h-bk')&&!hid('h-dm')&&!hid('h-dt'),'backup/data tab');
+tab('look').click();ok(!hid('h-scr')&&!hid('h-th'),'look tab');tab('lic').click();ok(!hid('h-lc')&&!hid('h-up'),'license tab');
+E("nav('dash')");ok(hid('h-pm')&&$('ptb').hidden&&$('pht').textContent==='لوحة التحكم','dashboard: title, no tabs, settings hidden');E("nav('set')");ok(E('stab')==='lic'&&!hid('h-lc'),'tab remembered per page');tab('store').click();
+E("nav('mach')");ok(tabs()==='op,mc,ag,sv,rc'&&!hid('h-mo')&&!hid('h-mol')&&hid('h-mc')&&hid('h-ag'),'machines tabs: '+tabs());tab('ag').click();ok(!hid('h-ag')&&hid('h-mo'),'agents tab');tab('op').click();
+E("nav('prod')");ok(tabs()==='list,add,imp,st,imei'&&!hid('h-pll')&&hid('h-pf'),'products tabs');E("nav('pur')");ok(tabs()==='new,used,list'&&!hid('h-pu')&&hid('h-pul'),'purchases tabs');
+E("nav('pos')");ok(tabs()==='sell,inv'&&!hid('h-pos')&&hid('h-psl'),'pos tabs');E("nav('inst')");ok(tabs()==='list,add','inst tabs');E("nav('fix')");ok(tabs()==='list,add','fix tabs');E("nav('recon')");ok(tabs()==='m,d,s','recon tabs');
+E("PT.sel=0;nav('party')");ok(tabs()==='list,add'&&!hid('h-pl')&&hid('h-pa'),'party tabs');ok($('ptdc').hidden,'empty statement card hidden until a party is picked');tab('add').click();ok(!hid('h-pa')&&hid('h-pl'),'add tab');set('ptn','تبويب');click('ptadd');ok(E("PTAB.party")==='list'&&!hid('h-pl'),'after adding, back to the list');
+tab('add').click();set('ptn','');click('ptadd');ok(E("PTAB.party")==='add','failed add stays on the form');tab('list').click();
+E("nav('wal')");ok(tabs()==='list,add','wallet tabs');E("nav('exp')");ok($('ptb').hidden&&$('pht').textContent==='المصروفات','single-section page has no tabs');
+asStaff();E("nav('prod')");ok(tabs()==='list,imei','staff without stock permission: no add/import/stocktake tabs: '+tabs());asAdmin();
+$('ptb').querySelector('[aria-selected="true"]').focus();ev($('ptb'),'keydown');E("nav('dash')");
 
 // ===== 4) علامة «؟» =====
 E("nav('send')");const hq=s=>W.document.querySelector(s+' .hq');ok(!!hq('label[for="am"]')&&!!hq('#h-new')&&!!hq('label[for="fby"]'),'help icons on fields and heading');
@@ -76,7 +86,7 @@ E("nav('tx')");$('list').querySelector('[data-ed="'+lx+'"]').click();ok($('g_am'
 E("addTx({t:'send',w:5,phone:'01099999999',amt:2000,com:20,fee:0,fb:'s'})");const bx=E('S.tx[0].id');const keep=cash();E("cashMv('out',"+(100-keep)+",'سحب اختبار','')");
 E("nav('tx')");$('list').querySelector('[data-d="'+bx+'"]').click();ok(say().includes('النقدية')&&!E('TX('+bx+').del')&&!$('askm').classList.contains('on'),'delete blocked when drawer cannot reverse: '+say());
 E("cashMv('in',"+(keep-100)+",'رجوع','')");$('list').querySelector('[data-d="'+bx+'"]').click();answer('عميل لغى');ok(E('TX('+bx+').del')===true&&E('TX('+bx+').dl.why')==='عميل لغى','deleted with reason');audit('tx delete');
-E("nav('set')");$('stb').querySelector('[data-st="bin"]').click();ok($('binl').innerHTML.includes('عميل لغى'),'bin shows reason');$('binl').querySelector('[data-bt="'+bx+'"]').click();ok(!E('TX('+bx+').del'),'restored');audit('tx restore');
+E("nav('set')");tab('bin').click();ok($('binl').innerHTML.includes('عميل لغى'),'bin shows reason');$('binl').querySelector('[data-bt="'+bx+'"]').click();ok(!E('TX('+bx+').del'),'restored');audit('tx restore');
 
 // ===== 8) صلاحية الموظف: ورديته بس =====
 asAdmin();E("nav('set')");set('ron','كاشير');E("roForm()");set('ron','كاشير');$('ro_tx_ed').checked=true;$('ro_tx_del').checked=true;click('rosave');const RID=E('S.roles[0].id');E("S.users[1].rid="+RID);ok($('rol').innerHTML.includes('من '+E('PKEYS.length')),'role summary');
@@ -139,7 +149,7 @@ E("nav('set')");E("binUi()");$('binl').querySelector('[data-bb]').click();ok(E('
 asStaff();E("walv()");ok(!$('wlist').querySelector('[data-we]')&&!$('wlist').querySelector('[data-wx]'),'staff: no wallet edit/delete');asAdmin();
 
 // ===== 15) المستخدمين =====
-E("nav('set')");$('stb').querySelector('[data-st="users"]').click();ok(!!$('ulist').querySelector('[data-ued="901"]'),'user edit button');
+E("nav('set')");tab('users').click();ok(!!$('ulist').querySelector('[data-ued="901"]'),'user edit button');
 $('ulist').querySelector('[data-ued="901"]').click();set('g_un','admin');click('gok');ok(say().includes('موجود'),'duplicate name rejected');set('g_un','staff');set('g_ur','staff');click('gok');
 $('ulist').querySelector('[data-ued="900"]').click();set('g_ur','staff');click('gok');ok(say().includes('نفسك')&&E('S.users[0].role')==='admin','cannot demote yourself');click('gno');
 E("nav('set')");$('ulist').querySelector('[data-ued="901"]').click();set('g_un','موظف 1');click('gok');ok(E('S.users[1].name')==='موظف 1','user renamed');ok(E("S.log[0].a").includes('مستخدم'),'user edit logged: '+E("S.log[0].a"));
