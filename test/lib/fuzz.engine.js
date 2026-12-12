@@ -24,9 +24,10 @@ E("nav('mach')");set('agn','مندوب 1');set('agd','3');set('agf','1.5');click
 set('mcn','م1');set('mco','2000');click('mcadd');set('mcn','م2');set('mco','500');click('mcadd');click('msdef');set('msn','خدمة س');set('msf','3');set('msfp','0');set('msc','1');click('msadd');
 E("nav('prod')");[['A','a1',10,25,50],['B','b1',40,60,10],['C','c1',3.5,7,100]].forEach(([n,c,co,pr,mn])=>{set('pn',n);set('pc',c);set('pcost',String(co));set('ppr',String(pr));set('pmin','5');click('padd')});
 E("nav('pur')");E("S.pr.filter(p=>p.k==='q').map(p=>[p.id,p.cost])").forEach(([id,c])=>{set('pup',id);set('puq','100');set('puc',String(c));click('puadd')});set('pucash','99999');set('pus',E("S.pt.find(p=>p.k==='s').id"));E("cashMv('in',30000,'تمويل','')");click('pugo');
+E("S.ct={'5':{send:[{from:0,to:500,m:'fix',v:5,rd:0},{from:500,to:0,m:'k',v:5,rd:5}]}}");
 audit('fuzz setup');
 const CUS=E("S.pt.filter(p=>p.k==='c').map(p=>p.id)"),AGS=E("S.pt.filter(p=>p.k==='a').map(p=>p.id)"),SUP=E("S.pt.find(p=>p.k==='s').id"),MCS=E("S.mc.map(m=>m.id)"),PRS=E("S.pr.filter(p=>p.k==='q').map(p=>p.id)"),SV=E("S.ms[S.ms.length-1].id");
-const profit=()=>E("(function(){var s=0;S.tx.forEach(function(x){if(!x.del&&!x.def)s+=x.com-(x.fee||0)});S.fm.forEach(function(f){s+=f.fee});S.exp.forEach(function(e){s-=e.amt});S.sl.forEach(function(x){s+=x.pf});S.mo.forEach(function(o){s+=o.fee+o.pc});S.mf.forEach(function(m){if(m.k==='adj')s+=m.d;if(m.k==='fund'&&m.fee)s-=m.fee});return s})()");
+const profit=()=>E("(function(){var s=0;S.tx.forEach(function(x){if(!x.del&&!x.def)s+=x.com+(x.fc||0)-(x.fee||0)});S.fm.forEach(function(f){s+=f.fee});S.exp.forEach(function(e){s-=e.amt});S.sl.forEach(function(x){s+=x.pf});S.mo.forEach(function(o){s+=o.fee+o.pc});S.mf.forEach(function(m){if(m.k==='adj')s+=m.d;if(m.k==='fund'&&m.fee)s-=m.fee});return s})()");
 const defs=E("S.tx.filter(x=>x.def).length");
 let capBase=E('capital().total'),pBase=profit();const cons=(m)=>{const d=(E('capital().total')-capBase)-(profit()-pBase);ok(Math.abs(d)<1,'capital conservation after '+m+' drift='+d.toFixed(2))};
 const names=[];const op=(n,f)=>{names.push(n);try{f()}catch(e){ok(false,'EXC in '+n+': '+e.message)}audit(n+'#'+names.length);cons(n+'#'+names.length)};
@@ -38,7 +39,7 @@ const ops={
  vin:()=>{E("voucher("+pick(CUS)+",'in')");set('g_a',String(ri(1,300)));set('g_m',pick(['cash','wallet']));set('g_w','5');click('gok')},
  vout:()=>{E("voucher("+pick(CUS.concat([SUP]))+",'out')");set('g_a',String(ri(1,300)));set('g_m',pick(['cash','wallet']));set('g_w','5');click('gok')},
  exp:()=>{E("nav('exp')");set('ed','بند');set('ea',String(ri(1,100)));click('eadd')},
- send:()=>{E("addTx({t:'send',w:5,phone:'01099999999',name:'x',amt:"+ri(10,3000)+",com:"+ri(0,20)+",def:false,fee:"+ri(0,15)+"})")},
+ send:()=>{const a=ri(10,3000);E("addTx({t:'send',w:5,phone:'01099999999',name:'x',amt:"+a+",com:"+(rnd()<.5?"comAuto(5,'send',"+a+",'')":ri(0,20))+",def:false,fee:"+ri(0,15)+",fb:'"+(rnd()<.5?'c':'s')+"'})")},
  recv:()=>{E("addTx({t:'recv',w:5,phone:'01099999999',name:'x',amt:"+ri(10,3000)+",com:"+ri(0,20)+",def:false,fee:0})")},
  mop:()=>{E("nav('mach')");set('mom',pick(MCS));set('mos',SV);set('moa',String(ri(10,800)));set('mor','R'+names.length);click('mogo')},
  mfund:()=>{E("nav('mach')");set('mfk',pick(['fund','withdraw']));ev($('mfk'),'change');set('mfm',pick(MCS));set('mfa',String(ri(10,1500)));set('mfw','5');click('mfgo')},
