@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     tags: ['android-v*']
+    branches: ['device-test/**']
 jobs:
   apk:
     runs-on: ubuntu-latest
