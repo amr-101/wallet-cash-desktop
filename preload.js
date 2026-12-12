@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('desktop', {
   smsNewCode: () => ipcRenderer.invoke('sms-newcode'),
   smsPeek: () => ipcRenderer.invoke('sms-peek'),
   smsAck: ids => ipcRenderer.invoke('sms-ack', ids),
+  smsMark: list => ipcRenderer.invoke('sms-mark', list),
   smsUnpair: id => ipcRenderer.invoke('sms-unpair', id),
   onUpdate: cb => { ipcRenderer.on('update', (e, msg) => cb(msg)); }
 });

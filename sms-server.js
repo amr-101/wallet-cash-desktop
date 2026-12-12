@@ -7,7 +7,10 @@ function hmac(secret, s) { return crypto.createHmac('sha256', secret).update(s, 
 function sigOk(a, b) { try { const x = Buffer.from(String(a), 'hex'), y = Buffer.from(String(b), 'hex'); return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y); } catch (e) { return false; } }
 function createSmsServer(dir, opts) {
   opts = opts || {}; const file = path.join(dir, 'sms-link.json'); const now = opts.now || Date.now;
-  let st = { devices: [], queue: [], seen: [] }; try { st = Object.assign(st, JSON.parse(fs.readFileSync(file, 'utf8'))); } catch (e) {}
+  let st = { devices: [], queue: [], seen: [], state: {} }; try { st = Object.assign(st, JSON.parse(fs.readFileSync(file, 'utf8'))); } catch (e) {}
+  if (!st.state || typeof st.state !== 'object') st.state = {};
+  // حالة كل رسالة: q = وصلت الكمبيوتر ولسه ماتعالجتش، done/dup/held/rej/linked/bad = قرار البرنامج
+  const setState = (key, s, n) => { st.state[key] = { s: String(s).slice(0, 12), n: String(n || '').slice(0, 160), at: now() }; };
   let code = null, server = null, port = 0;
   const save = () => { try { fs.mkdirSync(dir, { recursive: true }); const t = file + '.tmp'; fs.writeFileSync(t, JSON.stringify(st)); fs.renameSync(t, file); } catch (e) {} };
   const send = (res, c, o) => { const b = JSON.stringify(o); res.writeHead(c, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(b) }); res.end(b); };
@@ -25,13 +28,26 @@ function createSmsServer(dir, opts) {
         st.devices.push(d); code = null; save(); return send(res, 200, { id: d.id, secret: d.secret });
       }
       const d = dev(req.headers['x-device']); if (!d) return send(res, 401, { error: 'device' });
-      if (req.url === '/ping') { const ts = Number(b.ts); if (!(Math.abs(now() - ts) < 10 * 60e3) || !sigOk(req.headers['x-sig'], hmac(d.secret, 'ping\n' + ts))) return send(res, 401, { error: 'sig' }); d.last = now(); save(); return send(res, 200, { ok: true, t: now() }); }
+      if (req.url === '/ping') {
+        const ts = Number(b.ts), hasQ = b.q != null, q = Math.max(0, Math.floor(Number(b.q) || 0)), old = Math.max(0, Number(b.old) || 0);
+        const msg = hasQ ? ['ping', ts, q, old].join('\n') : 'ping\n' + ts;
+        if (!(Math.abs(now() - ts) < 10 * 60e3) || !sigOk(req.headers['x-sig'], hmac(d.secret, msg))) return send(res, 401, { error: 'sig' });
+        d.last = now(); if (hasQ) { d.q = q; d.old = old; d.qAt = now(); } save(); return send(res, 200, { ok: true, t: now(), pend: st.queue.length });
+      }
+      if (req.url === '/status') {
+        // الموبايل بيسأل عن حالة رسايله: وصلت؟ اتسجلت؟ مكررة؟ مستنية مراجعة؟
+        const ts = Number(b.ts), ids = Array.isArray(b.ids) ? b.ids.map(String).slice(0, 200) : [];
+        if (!(Math.abs(now() - ts) < 10 * 60e3) || !sigOk(req.headers['x-sig'], hmac(d.secret, 'status\n' + ts + '\n' + ids.join(',')))) return send(res, 401, { error: 'sig' });
+        d.last = now(); const out = {}; ids.forEach(i => { const k = st.state[d.id + ':' + i]; out[i] = k ? k.s : (st.seen.indexOf(d.id + ':' + i) > -1 ? 'q' : 'none'); });
+        save(); return send(res, 200, { ok: true, st: out });
+      }
       if (req.url === '/sms') {
         const id = String(b.id || ''), from = String(b.from || ''), body = String(b.body || ''), ts = Number(b.ts) || 0;
         if (!id || !body || body.length > 4000 || !sigOk(req.headers['x-sig'], hmac(d.secret, [id, from, ts, body].join('\n')))) return send(res, 401, { error: 'sig' });
         d.last = now(); const key = d.id + ':' + id;
-        if (st.seen.indexOf(key) < 0) { st.seen.push(key); if (st.seen.length > 3000) st.seen = st.seen.slice(-2000); st.queue.push({ id: key, from, body, ts, rcv: now(), dev: d.id }); }
-        save(); return send(res, 200, { ok: true });
+        const dup = st.seen.indexOf(key) > -1;
+        if (!dup) { st.seen.push(key); if (st.seen.length > 3000) { st.seen.slice(0, st.seen.length - 2000).forEach(k => { delete st.state[k]; }); st.seen = st.seen.slice(-2000); } st.queue.push({ id: key, from, body, ts, rcv: now(), dev: d.id }); setState(key, 'q'); }
+        save(); return send(res, 200, { ok: true, dup, s: st.state[key] ? st.state[key].s : 'q' });
       }
       return send(res, 404, { error: 'nf' });
     });
@@ -40,8 +56,10 @@ function createSmsServer(dir, opts) {
     listen(p, host) { return new Promise((ok, no) => { let tries = 0; const tryPort = pp => { server = http.createServer(handle); server.once('error', e => { if (e.code === 'EADDRINUSE' && tries++ < 10) tryPort(pp + 1); else no(e); }); server.listen(pp, host || '0.0.0.0', () => { port = server.address().port; ok(port); }); }; tryPort(p || 8765); }); },
     close() { try { server && server.close(); } catch (e) {} },
     newCode() { code = { v: String(crypto.randomInt(0, 1e6)).padStart(6, '0'), exp: now() + 5 * 60e3, tries: 0 }; return { code: code.v, exp: code.exp }; },
-    info() { return { port, code: code && code.exp > now() ? { code: code.v, exp: code.exp } : null, devices: st.devices.map(d => ({ id: d.id, name: d.name, ts: d.ts, last: d.last })), pending: st.queue.length }; },
-    peek() { return st.queue.slice(0, 20); },
+    info() { return { port, now: now(), code: code && code.exp > now() ? { code: code.v, exp: code.exp } : null, devices: st.devices.map(d => ({ id: d.id, name: d.name, ts: d.ts, last: d.last, q: d.q, old: d.old, qAt: d.qAt })), pending: st.queue.length }; },
+    peek() { return st.queue.slice(0, 50); },
+    mark(list) { (Array.isArray(list) ? list : []).slice(0, 200).forEach(x => { if (x && x.id && st.seen.indexOf(String(x.id)) > -1) setState(String(x.id), x.s, x.n); }); save(); return true; },
+    state(id) { return st.state[id] || null; },
     ack(ids) { const s = new Set(ids || []); st.queue = st.queue.filter(m => !s.has(m.id)); save(); return true; },
     unpair(id) { st.devices = st.devices.filter(d => d.id !== id); save(); return true; },
     _hmac: hmac

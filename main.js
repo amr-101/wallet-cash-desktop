@@ -69,6 +69,7 @@ function setupSms() {
   ipcMain.handle('sms-newcode', () => smsSrv ? smsSrv.newCode() : null);
   ipcMain.handle('sms-peek', () => smsSrv ? smsSrv.peek() : []);
   ipcMain.handle('sms-ack', (e, ids) => smsSrv ? smsSrv.ack(Array.isArray(ids) ? ids : []) : false);
+  ipcMain.handle('sms-mark', (e, list) => smsSrv ? smsSrv.mark(Array.isArray(list) ? list : []) : false);
   ipcMain.handle('sms-unpair', (e, id) => smsSrv ? smsSrv.unpair(String(id)) : false);
   app.on('before-quit', () => { if (smsSrv) smsSrv.close(); });
 }
