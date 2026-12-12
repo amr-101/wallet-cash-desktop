@@ -260,6 +260,8 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:10px}
       <label for="sms">نص الرسالة</label>
       <textarea id="sms"></textarea>
       <button class="btn pri" id="sendsms" style="width:100%;margin-top:10px">وصلت رسالة جديدة</button>
+      <div class="mact"><button class="btn" id="smssync">🔄 مزامنة: إيه اللي وصل وإيه اللي لسه</button><button class="btn pri" id="smsrv" hidden>مراجعة العمليات المعلقة</button></div>
+      <div id="smsst" style="margin-top:6px;font-size:14px"></div>
       <div id="inbox" style="margin-top:12px"></div>
     </section>
     <section class="card" aria-labelledby="h-sh" data-views="shift">
@@ -476,7 +478,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:10px}
       <div class="row3"><div><label for="fxi">IMEI</label><input id="fxi" style="direction:ltr"></div><div><label for="fxe">التكلفة المتوقعة</label><input id="fxe" type="number" min="0" value="0"></div><div><label for="fxdp">عربون (من الدرج)</label><input id="fxdp" type="number" min="0" value="0"></div></div>
       <label for="fxs">العطل</label><input id="fxs"><button class="btn pri" id="fxadd" style="width:100%;margin-top:10px">تسجيل الاستلام</button></section>
     <section class="card" aria-labelledby="h-fxl" data-views="fix"><h2 id="h-fxl">تذاكر الصيانة</h2><div id="fxl"></div></section>
-    <section class="card" aria-labelledby="h-sl" data-views="set" id="smslk"><h2 id="h-sl">ربط تطبيق SMS (أندرويد)</h2><p class="mu" style="margin-top:0">ثبّت تطبيق Cash Tech SMS على موبايل المحل (على نفس واي فاي الكمبيوتر)، وافتحه، واكتب عنوان الكمبيوتر وكود الربط. الرسائل بتتبعت للبرنامج وتتسجل بنفس خطوات صندوق SMS.</p><div id="smsinfo"></div><div class="mact"><button class="btn pri" id="smscode">إنشاء كود ربط</button><button class="btn" id="smsref">تحديث</button></div></section>
+    <section class="card" aria-labelledby="h-sl" data-views="set" id="smslk"><h2 id="h-sl">ربط تطبيق SMS (أندرويد)</h2><p class="mu" style="margin-top:0">ثبّت تطبيق Cash Tech SMS على موبايل المحل (على نفس واي فاي الكمبيوتر)، وافتحه، واكتب عنوان الكمبيوتر وكود الربط. الرسائل بتتبعت للبرنامج وتتسجل بنفس خطوات صندوق SMS.</p><div id="smsinfo"></div><label for="smslate">الرسالة اللي توصل متأخر أكتر من كام دقيقة عن وقتها تستنى مراجعة المدير؟ (0 = إيقاف)</label><input id="smslate" type="number" min="0" step="1" inputmode="numeric"><div class="mact"><button class="btn pri" id="smscode">إنشاء كود ربط</button><button class="btn" id="smsref">تحديث</button></div></section>
     <section class="card" aria-labelledby="h-lk" data-views="link"><h2 id="h-lk">سحب + إيداع مربوط</h2><p class="mu" style="margin-top:0">العميل بيحوّل على محفظة من محافظك وانت بتحوّل المبلغ لرقم تاني من محفظة تانية (مثلاً فودافون كاش ← إنستا باي). العمليتين بيتسجلوا مع بعض، وبيتحذفوا ويترجعوا مع بعض.</p>
       <div class="row2"><div><label for="lkwa">العميل بيحوّل على</label><select id="lkwa"></select></div><div><label for="lkwb">وانت بتحوّل من</label><select id="lkwb"></select></div></div>
       <div class="row2"><div><label for="lkpa">رقم العميل (المرسل)</label><input id="lkpa" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx"></div><div><label for="lkpb">الرقم المحوَّل له</label><input id="lkpb" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx"></div></div>
@@ -545,15 +547,19 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:10px}
       <div class="kv"><span>الاسم</span><span id="mnm"></span></div>
       <div class="kv"><span>رقم العملية</span><span id="mref"></span></div>
       <div class="kv"><span>المحفظة</span><span id="mwl"></span></div>
+      <div class="kv"><span>المصدر</span><span id="msrc"></span></div>
+      <div id="mwarn"></div>
       <div class="cd"><span id="mcd"></span><div class="bar"><i id="mbar" style="width:100%"></i></div><button class="btn" id="mstop">إيقاف</button></div>
       <label for="mcm">عمولة السحب (يدوي)</label>
       <input id="mcm" type="number" min="0" value="0" inputmode="decimal">
       <div class="mact"><button class="btn pri" id="mok">تسجيل العملية</button><button class="btn" id="mdf">أجّل (دين)</button></div>
+      <button class="btn" id="mlink" hidden style="width:100%;margin-top:8px">دي نفس العملية اليدوية: اربطها من غير ما تتضاف تاني</button>
       <button class="btn" id="mcancel" style="width:100%;margin-top:8px">إلغاء</button>
     </div>
   </div>
 </div>
 <div class="ov" id="gmod" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="md" style="max-width:560px"><div class="bd"><h2 id="gt"></h2><div id="gb"></div><div class="mact"><button class="btn pri" id="gok">تأكيد</button><button class="btn" id="gno">إغلاق</button></div></div></div></div>
+<div class="ov" id="rvmod" role="dialog" aria-modal="true" aria-labelledby="rvt" style="z-index:19"><div class="md" style="max-width:980px"><div class="bd"><h2 id="rvt">عمليات SMS مستنية مراجعة المدير</h2><div id="rvh" class="al"></div><div id="rvb" style="max-height:58vh;overflow:auto"></div><div class="mact"><button class="btn pri" id="rvsel">أضف المحدد</button><button class="btn" id="rvall">أضف الكل</button><button class="btn rd" id="rvnone">ماتضفش حاجة</button><button class="btn" id="rvlater">بعدين</button></div></div></div></div>
 <div id="rcpt"></div>
 <div id="toast" role="status"></div>
 
@@ -689,7 +695,7 @@ $('fpgo').onclick=async function(){var u=S.users.filter(function(x){return x.id=
   if(!good){aud('محاولة استعادة فاشلة',u.name);save();return bad()}
   await mkpw(u,n);var rcode2=await mkRecovery(u);u.fails=0;u.lock=0;aud('استعادة كلمة المرور',u.name+how);save();['fpc','fpn','fpn2'].forEach(function(i){$(i).value=''});$('fpbox').hidden=true;$('loginbox').hidden=false;toast('تم تغيير كلمة المرور. سجّل دخولك');showRecovery(u.name,rcode2)};
 /* license / NM2 */
-var APPV='1.3.8',LIC=null,DEMO_RESET=false; /* كود 12345678 للنسخة الويب التجريبية فقط. بيتقفل في نسخة الديسكتوب (build) */
+var APPV='1.3.9',LIC=null,DEMO_RESET=false; /* كود 12345678 للنسخة الويب التجريبية فقط. بيتقفل في نسخة الديسكتوب (build) */
 var LIC_PUB='BOWEYxUImobTk68jtdTL7l9SUnbRr4CYRJ9h-MmpWUzFdlBGsF7ryfOQs3fcAmb3WpDlnMYSuJ5awr78X120lcg',CONTACT_PHONE='201067655215',TRIAL_DAYS=7,GRACE_DAYS=3,LIC_DEV=null,NOWF=function(){return new Date()};
 var PRO_FEATURES={sms:'تحليل رسائل SMS',rep:'التقارير'},PRO_ROUTES=['sms','rep'];
 function b64d(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -1282,7 +1288,7 @@ $('smsinfo').onclick=function(e){var u=e.target.getAttribute('data-su');if(u)ask
 var _setv2=setv;setv=function(){_setv2();if(ADMIN())smsUi()};
 var smsBusy=false;
 async function smsPoll(){var d=window.desktop;if(!d||!d.smsPeek||!me||pend||smsBusy||!licOk()||!hasFeat('sms'))return;smsBusy=true;try{var L=await d.smsPeek();if(!L||!L.length)return;var m=L[0];$('sms').value=m.body;$('sendsms').onclick();await d.smsAck([m.id])}catch(e){}finally{smsBusy=false}}
-setInterval(smsPoll,3000);
+setInterval(function(){smsPoll()},3000);
 /* ---- 1.3.7: شرائح العمولة + عمولة خاصة للعميل + مين يتحمل رسوم الشبكة + المتبقي من الحدود ---- */
 /* commission engine */
 var CTM={fix:'مبلغ ثابت',k:'على الألف',pct:'نسبة ٪'};
@@ -1474,10 +1480,146 @@ var _audit38=auditData;auditData=function(){var I=_audit38();
   var rr=0,rw=0;(S.rc||[]).forEach(function(r){rr+=r.d});(S.wm||[]).forEach(function(m){if(m.ref==='RC')rw+=m.d});if(Math.abs(rr-rw)>.01)I.push('تسويات فروق الأرصدة ('+fmt(rr)+') لا تطابق حركات المحافظ ('+fmt(rw)+')');
   return I};
 /* ===== /modules 1.3.8 ===== */
+/* ===== modules 1.3.9: حماية رسائل SMS (تكرار، تزوير، متأخرة/أوفلاين، مراجعة المدير، مزامنة) ===== */
+/* بصمة العملية: رقم العملية لو موجود، وإلا (النوع+المبلغ+الرقم+الرصيد+تاريخ/وقت الرسالة)، وإلا نص الرسالة.
+   نفس البصمة = نفس العملية (رسالة اتبعتت مرتين) → مكررة. بصمة مختلفة = عملية جديدة حتى لو نفس المبلغ والرقم (العميل حوّل مرتين). */
+var _def139=defaults;defaults=function(){_def139();S.smsq=S.smsq||[];S.smsfp=S.smsfp||[];S.smsIds=S.smsIds||[];S.smsCfg=S.smsCfg||{late:10};
+  if(S.smsLive){var m=S.smsLive;S.smsLive=null;if(m.p&&!S.smsq.some(function(q){return q.fp===m.fp})){m.flags=(m.flags||[]).concat([{k:'crash',s:'hold',t:'البرنامج اتقفل والرسالة مفتوحة قبل ما تتسجل'}]);m.st='wait';S.smsq.push(m)}}};
+function smsNorm(t){return norm(String(t||'')).replace(/\s+/g,'')}
+function smsDt(t){t=norm(String(t||''));var d=t.match(/\d{1,4}[-\/]\d{1,2}[-\/]\d{1,4}/),h=t.match(/\d{1,2}:\d{2}(?::\d{2})?/);return (d?d[0]:'')+(h?' '+h[0]:'')}
+function smsWn(t){var m=norm(String(t||'')).match(/محفظت(?:ك|كم)\s*(?:رقم)?\s*(01[0125]\d{8})/);return m?m[1]:''}
+function smsFp(p,t){if(p&&p.ref)return 'R:'+p.ref;var dt=smsDt(t);if(p&&(dt||p.bal!=null))return 'T:'+p.t+':'+p.amt+':'+(p.phone||'')+':'+(p.bal!=null?p.bal:'')+':'+dt;return 'H:'+hash(smsNorm(t))}
+function smsNumSender(f){f=String(f||'').replace(/[\s\-]/g,'');return /^\+?\d{8,}$/.test(f)}
+function smsAgo(min){min=Math.round(min);return min<60?min+' دقيقة':min<1440?Math.round(min/60)+' ساعة':Math.round(min/1440)+' يوم'}
+function smsFpAdd(fp){if(fp&&S.smsfp.indexOf(fp)<0){S.smsfp.push(fp);if(S.smsfp.length>5000)S.smsfp=S.smsfp.slice(-4000)}}
+function smsSeen(m){S.seen.push(hash(m.text));if(m.p&&m.p.ref)S.seen.push(m.p.ref);smsFpAdd(m.fp)}
+function smsDupOf(m){var p=m.p;if(S.smsfp.indexOf(m.fp)>-1)return 'نفس العملية اتسجلت (أو اتقرر فيها) قبل كده';if(p.ref&&S.seen.indexOf(p.ref)>-1)return 'رقم العملية '+p.ref+' اتسجل قبل كده';
+  if(S.seen.indexOf(hash(m.text))>-1)return 'نفس الرسالة اتسجلت قبل كده';if(S.smsq.some(function(q){return q.fp===m.fp}))return 'نفس العملية مستنية مراجعة المدير';if(pend&&pend.fp===m.fp)return 'نفس العملية مفتوحة دلوقتي';return ''}
+function smsManual(m,wid){var p=m.p,t0=m.src==='link'?m.ts:Date.now();wid=wid||m.w;
+  return S.tx.filter(function(x){return !x.del&&x.src!=='SMS'&&!x.smsfp&&x.w==wid&&x.t===p.t&&Math.abs(x.amt-p.amt)<0.01&&(!p.phone||!x.phone||nph(x.phone)===nph(p.phone))&&Math.abs(x.ts-t0)<60*60000})[0]||null}
+function smsTwice(m){var p=m.p,t0=m.src==='link'?m.ts:Date.now();if(!p.phone)return null;
+  return S.tx.filter(function(x){return !x.del&&x.smsfp&&x.smsfp!==m.fp&&x.w==m.w&&x.t===p.t&&Math.abs(x.amt-p.amt)<0.01&&nph(x.phone)===nph(p.phone)&&Math.abs((x.bts||x.ts)-t0)<30*60000})[0]||null}
+function smsLate(){var L=+((S.smsCfg||{}).late);return L>=0?L:10}
+function smsFlags(m){var F=[],p=m.p,now=Date.now(),w=W(m.w),lk=m.src==='link';
+  if(lk){var age=(now-m.ts)/60000,L=smsLate();
+    if(m.ts>now+5*60000)F.push({k:'fut',s:'hold',t:'وقت الرسالة في المستقبل ('+tm(m.ts)+'). اتأكد من ساعة الموبايل والكمبيوتر'});
+    else if(L>0&&age>L)F.push({k:'late',s:'hold',t:'وصلت متأخر '+smsAgo(age)+' (وقت الرسالة '+tm(m.ts)+')'});
+    if(smsNumSender(m.from))F.push({k:'fake',s:'hold',t:'المرسل رقم موبايل عادي ('+m.from+'). رسايل المحافظ والبنوك بتيجي باسم مش رقم، فغالبًا الرسالة مزيفة أو متحوّلة (Forward)'})}
+  else F.push({k:'paste',s:'warn',t:'رسالة ملصوقة يدوي. اتأكد إنها وصلت فعلًا على موبايل المحل من المحفظة نفسها'});
+  if(!w)F.push({k:'nowal',s:'hold',t:'مفيش محفظة بالنوع ده. اختار المحفظة'});
+  var wn=smsWn(m.text);if(wn&&!S.wallets.some(function(x){return x.phone===wn}))F.push({k:'wn',s:lk?'hold':'warn',t:'رقم المحفظة في الرسالة ('+wn+') مش من محافظك'});
+  if(w&&p.bal!=null){var ex=r2(p.t==='recv'?w.bal+p.amt:w.bal-p.amt-(p.fee||0));if(Math.abs(ex-p.bal)>0.5)F.push({k:'bal',s:'warn',t:'الرصيد في الرسالة '+fmt(p.bal)+' والمتوقع بعد العملية '+fmt(ex)+'. ممكن تكون رسالة فاتت أو رسالة مش حقيقية'})}
+  var mt=w?smsManual(m):null;if(mt)F.push({k:'man',s:'warn',id:mt.id,t:'شكلها اتسجلت يدوي: عملية #'+mt.id+' بـ '+fmt(mt.amt)+' ج '+(mt.phone||'')+' الساعة '+tm(mt.ts)});
+  var tw=w?smsTwice(m):null;if(tw)F.push({k:'twice',s:'info',t:'تحويل تاني من نفس الرقم بنفس المبلغ ('+tm(tw.bts||tw.ts)+') برقم عملية مختلف، فهيتسجل كعملية جديدة. اتأكد إن العميل حوّل مرتين فعلًا'});
+  if(m.fp.charAt(0)==='H')F.push({k:'weak',s:'warn',t:'الرسالة مفيهاش رقم عملية ولا وقت ولا رصيد، فمينفعش نفرّق بشكل أكيد بين تكرار وعملية جديدة'});
+  return F}
+var SMSRISK=['man','fake','dup','weak','wn','fut'];
+function smsRisky(m){return m.flags.some(function(f){return SMSRISK.indexOf(f.k)>-1})}
+function smsLog(m,st,note){logSms({id:m.lid,w:m.w,text:m.text,st:st,note:note||'',from:m.from||'',src:m.src,ts:m.ts});inb()}
+function smsMark(m,s,n){if(m&&m.sid&&window.desktop&&window.desktop.smsMark)try{window.desktop.smsMark([{id:m.sid,s:s,n:n||''}])}catch(e){}}
+function smsIn(o){var t=String(o.text||'').trim();if(!t)return 'empty';
+  var m={lid:S.nid++,src:o.src==='link'?'link':'paste',sid:o.sid||'',from:String(o.from||'').slice(0,40),ts:+o.ts||Date.now(),rcv:+o.rcv||Date.now(),text:t.slice(0,2000)};
+  var p=parse(t);if(!p){smsLog(m,'bad','مقدرتش أفهم المبلغ أو نوع العملية. سجّلها يدوي');smsMark(m,'bad');if(m.src==='paste')toast('رسالة غير مفهومة. اتحفظت في الصندوق للمراجعة');return 'bad'}
+  m.p=p;m.fp=smsFp(p,t);var w=wByPv(p.pv);m.w=w?w.id:'';
+  var d=smsDupOf(m);if(d&&m.fp.charAt(0)!=='H'){smsLog(m,'dup',d);smsMark(m,'dup',d);aud('رسالة SMS مكررة (اتمنعت)',fmt(p.amt)+' ج – '+d);toast('العملية دي اتسجلت قبل كده: '+d);return 'dup'}
+  m.flags=smsFlags(m);if(d)m.flags.push({k:'dup',s:'hold',t:'شكلها مكررة: '+d});
+  if(m.flags.some(function(f){return f.s==='hold'})){smsHold(m);return 'held'}
+  if(pend)return 'busy';smsOpen(m);return 'open'}
+function smsHold(m,quiet){m.st='wait';m.at=Date.now();S.smsq.push(m);var why=m.flags.filter(function(f){return f.s==='hold'}).map(function(f){return f.t}).join(' · ');
+  smsLog(m,'held',why);smsMark(m,'held',why);aud('رسالة SMS للمراجعة',fmt(m.p.amt)+' ج – '+why);save();smsBadge();
+  if(!quiet)toast(ADMIN()?'فيه عملية SMS محتاجة مراجعتك':'فيه عملية SMS مستنية مراجعة المدير');smsRvSoon()}
+function smsOpen(m){var p=m.p,w=W(m.w),h=hash(m.text);
+  pend={fee:p.fee,bref:p.ref,amt:p.amt,phone:p.phone,name:p.name,t:p.t,bal:p.bal,w:w.id,h:h,id:m.lid,text:m.text,ref:'SMS-'+h+'-'+m.lid+'-'+p.amt,m:m,fp:m.fp};S.smsLive=m;save();
+  $('mt').textContent=p.t==='send'?'تحويل أموال':'استلام أموال';$('mamt').textContent=fmt(p.amt)+' ج.م';$('mph').textContent=p.phone||'—';$('mnm').textContent=p.name||'غير معروف';$('mref').textContent=p.ref||pend.ref;$('mwl').textContent=w.name;$('mcm').value=comAuto(w.id,p.t,p.amt,p.phone);
+  $('msrc').textContent=m.src==='link'?'موبايل المحل'+(m.from?' – '+m.from:'')+' · '+tm(m.ts):'لصق يدوي';
+  $('mwarn').innerHTML=m.flags.map(function(f){return '<div class="al">'+(f.s==='info'?'ℹ ':'⚠ ')+E(f.t)+'</div>'}).join('');
+  var man=m.flags.filter(function(f){return f.k==='man'})[0];$('mlink').hidden=!man;$('mlink').setAttribute('data-tx',man?man.id:'');
+  $('ov').classList.add('on');if(m.flags.some(function(f){return f.s==='warn'})){stop();$('mcd').textContent='التسجيل التلقائي متوقف: راجع التنبيهات وأكّد بنفسك';$('mbar').style.width='0'}else start(15)}
+function smsLink(m,x){x.smsfp=m.fp;x.smsLk=1;x.sref=m.p.ref||'';x.bts=x.bts||m.ts;smsSeen(m);smsLog(m,'linked','اتربطت بالعملية اليدوية #'+x.id+' من غير ما تتضاف تاني');smsMark(m,'linked','#'+x.id);aud('ربط رسالة SMS بعملية يدوية','#'+x.id+' – '+fmt(m.p.amt)+' ج')}
+fin=function(def){if(!pend)return;var p=pend,m=p.m||{},lg={id:p.id,w:p.w,text:p.text,st:'done',note:'',from:m.from||'',src:m.src,ts:m.ts};
+  var ok=addTx({t:p.t,w:p.w,phone:p.phone,name:p.name,amt:p.amt,com:$('mcm').value,fee:p.fee,fb:S.fbd||'s',def:def,src:'SMS',ref:p.bref||p.ref});
+  if(ok===true){var x=S.tx[0];x.smsfp=p.fp;x.ssrc=m.src||'';if(m.ts)x.bts=m.ts;S.seen.push(p.h);if(p.bref)S.seen.push(p.bref);smsFpAdd(p.fp);
+    var w=W(p.w);if(p.bal!=null&&Math.abs(w.bal-p.bal)>0.5){lg.st='rev';lg.bal=p.bal;lg.fix=1;lg.note='رصيد المحفظة في السيستم '+fmt(w.bal)+' والرسالة بتقول '+fmt(p.bal)+'. ممكن تكون رسالة فاتتك'}
+    smsMark(m,'done');S.smsLive=null;logSms(lg);inb();close();toast(def?'اتسجلت كدين':'تم تسجيل العملية من الرسالة')}
+  else{var err=$('toast').textContent||'';close();S.smsLive=null;if(m.p){m.flags=(m.flags||[]).concat([{k:'fail',s:'hold',t:'متسجلتش: '+err}]);smsHold(m,1);toast('متسجلتش ('+err+'). اتحفظت في العمليات المعلقة')}else{lg.st='rev';lg.note='متسجلتش (حد أو رصيد أو نقدية). راجعها يدوي';logSms(lg);inb()}}};
+$('mcancel').onclick=function(){var p=pend;close();S.smsLive=null;if(p&&p.m&&p.m.p){if(p.m.src==='link'){p.m.flags=p.m.flags.concat([{k:'cancel',s:'hold',t:'اتلغت من شاشة التسجيل'}]);smsHold(p.m,1);toast('اتحفظت في العمليات المعلقة')}else{smsLog(p.m,'ign','اتلغت');save()}}};
+$('mlink').onclick=function(){var p=pend,id=this.getAttribute('data-tx');if(!p||!p.m)return;var x=S.tx.filter(function(t){return t.id==id})[0];if(!x||x.smsfp||x.del)return toast('العملية اليدوية مش موجودة أو مربوطة قبل كده');stop();smsLink(p.m,x);close();S.smsLive=null;save();render();toast('اتربطت بالعملية اليدوية #'+x.id+' من غير تكرار')};
+$('sendsms').onclick=function(){var t=$('sms').value.trim();if(!t)return;if(pend)return toast('فيه رسالة مفتوحة. خلّصها الأول');smsIn({src:'paste',text:t,ts:Date.now()})};
+function inb(){var L={done:'اتسجلت',dup:'مكررة',bad:'غير مفهومة',rev:'تحتاج مراجعة',held:'مستنية المدير',linked:'اتربطت بيدوي',rej:'اترفضت',ign:'اتلغت'},C={done:'bl',linked:'bl',dup:'am',bad:'am',rev:'am',held:'am',rej:'rd',ign:'am'};
+  $('inbox').innerHTML=S.sms.slice(0,12).map(function(m){return '<div class="tx"><div><span class="tag '+(C[m.st]||'am')+'">'+(L[m.st]||m.st)+'</span> '+(m.src==='link'?'<small>📱'+E(m.from||'')+' '+(m.ts?tm(m.ts):'')+'</small> ':m.src==='paste'?'<small>✍ لصق</small> ':'')+E(m.text).slice(0,90)+(m.note?'<br><small>'+E(m.note)+'</small>':'')+'</div>'+(m.fix?'<div class="acts"><button class="btn adm" data-fx="'+m.id+'">اضبط الرصيد على '+fmt(m.bal)+'</button></div>':'')+'</div>'}).join('')||'<div class="empty">مفيش رسائل لسه. اختار رسالة تجريبية واضغط وصلت رسالة جديدة.</div>';
+  smsBadge()}
+/* ---- مراجعة المدير ---- */
+var RV={sel:{},w:{}};
+function smsBadge(){var n=(S.smsq||[]).length,b=$('smsrv');if(b){b.hidden=!n;b.textContent='مراجعة العمليات المعلقة ('+n+')'}}
+var rvT=null;function smsRvSoon(){clearTimeout(rvT);rvT=setTimeout(function(){if(me&&ADMIN()&&S.smsq.length&&!pend&&!$('rvmod').classList.contains('on'))rvOpen()},700)}
+function rvRows(){return S.smsq.slice().sort(function(a,b){return a.ts-b.ts})}
+function rvOpen(){if(!ADMIN())return toast('مراجعة العمليات المعلقة للمدير بس');if(pend)return toast('فيه رسالة مفتوحة. خلّصها الأول');RV={sel:{},w:{}};
+  rvRows().forEach(function(m){m.flags=m.flags.filter(function(f){return f.k!=='man'&&f.k!=='bal'});var mt=m.w?smsManual(m):null;if(mt)m.flags.push({k:'man',s:'warn',id:mt.id,t:'شكلها اتسجلت يدوي: عملية #'+mt.id+' بـ '+fmt(mt.amt)+' ج '+(mt.phone||'')+' الساعة '+tm(mt.ts)});RV.sel[m.lid]=!smsRisky(m);RV.w[m.lid]=m.w});
+  rvRender();$('rvmod').classList.add('on')}
+function rvClose(){$('rvmod').classList.remove('on')}
+function rvRender(){var R=rvRows(),run={},late=0,risky=0;
+  var rows=R.map(function(m){var p=m.p,wid=RV.w[m.lid],w=W(wid),b='—';if(m.flags.some(function(f){return f.k==='late'}))late++;if(smsRisky(m))risky++;
+    if(w&&p.bal!=null){var r=run[wid]!=null?run[wid]:w.bal,ex=r2(p.t==='recv'?r+p.amt:r-p.amt-(p.fee||0));b=Math.abs(ex-p.bal)<=0.5?'<span class="gr">✔ '+fmt(p.bal)+'</span>':'<span class="rr">⚠ الرسالة '+fmt(p.bal)+' / المتوقع '+fmt(ex)+'</span>';if(RV.sel[m.lid])run[wid]=ex}
+    else if(w&&RV.sel[m.lid]){var r0=run[wid]!=null?run[wid]:w.bal;run[wid]=r2(p.t==='recv'?r0+p.amt:r0-p.amt-(p.fee||0))}
+    return ['<input type="checkbox" data-rq="'+m.lid+'"'+(RV.sel[m.lid]?' checked':'')+' aria-label="إضافة">',E(tm(m.ts))+'<br><small>'+(m.src==='link'?'📱 '+E(m.from):'✍ لصق')+'</small>',(p.t==='send'?'تحويل':'استلام'),'<b>'+fmt(p.amt)+'</b>',E(p.phone||'—')+(p.name?'<br><small>'+E(p.name)+'</small>':'')+(p.ref?'<br><small>#'+E(p.ref)+'</small>':''),
+      '<select data-rw="'+m.lid+'">'+opts([['','— اختار —']].concat(S.wallets.filter(function(x){return !x.demo}).map(function(x){return [x.id,x.name]})),wid)+'</select>',b,
+      m.flags.map(function(f){return '<div class="'+(SMSRISK.indexOf(f.k)>-1?'rr':'mu')+'" style="font-size:12px">'+(f.s==='info'?'ℹ ':'⚠ ')+E(f.t)+'</div>'}).join('')+(m.err?'<div class="rr" style="font-size:12px">✘ '+E(m.err)+'</div>':'')]});
+  var n=R.filter(function(m){return RV.sel[m.lid]}).length;
+  $('rvh').innerHTML='فيه <b>'+R.length+'</b> عملية وصلت من الرسائل ومتضافتش'+(late?' ('+late+' منهم وصلوا متأخر بسبب انقطاع)':'')+'. راجعها قبل الإضافة.'+(risky?'<br>العمليات اللي شكلها اتسجلت يدوي أو مشكوك فيها ('+risky+') متشالة من التحديد. اللي مش محددة وشكلها يدوي هتتربط بالعملية اليدوية من غير ما تتحسب مرتين، والباقي هيترفض.':'');
+  $('rvb').innerHTML=tblh(['','وقت الرسالة','النوع','المبلغ','العميل','المحفظة','الرصيد','تنبيهات'],rows);$('rvsel').textContent='أضف المحدد ('+n+')';$('rvall').textContent='أضف الكل ('+R.length+')'}
+$('rvb').addEventListener('change',function(e){var q=e.target.getAttribute('data-rq'),w=e.target.getAttribute('data-rw');if(q){RV.sel[q]=e.target.checked;rvRender()}if(w){RV.w[w]=e.target.value;var m=S.smsq.filter(function(x){return x.lid==w})[0];if(m&&e.target.value){m.w=+e.target.value;m.flags=m.flags.filter(function(f){return f.k!=='nowal'})}rvRender()}});
+function rvApply(ids,how){if(!ADMIN())return toast('للمدير بس');if(pend)return toast('فيه رسالة مفتوحة. خلّصها الأول');if(ids.length&&!S.shift)return toast('افتح وردية الأول عشان تضيف العمليات');
+  var okN=0,fl=0,lnk=0,rej=0;
+  rvRows().forEach(function(m){var wid=RV.w[m.lid]||m.w,p=m.p;
+    if(ids.indexOf(String(m.lid))>-1){if(!W(wid)){m.err='اختار المحفظة';fl++;return}m.w=+wid;m.err='';
+      pend={id:m.lid,bal:p.bal,m:m,fp:m.fp};var r=addTx({t:p.t,w:m.w,phone:p.phone,name:p.name,amt:p.amt,com:comAuto(m.w,p.t,p.amt,p.phone),fee:p.fee,fb:S.fbd||'s',def:false,src:'SMS',ref:p.ref||('SMS-'+hash(m.text)+'-'+m.lid+'-'+p.amt)});pend=null;
+      if(r===true){var x=S.tx[0];x.smsfp=m.fp;x.bts=m.ts;x.ssrc=m.src;x.rvb=me.name;if(m.flags.some(function(f){return f.k==='late'}))x.late=1;smsSeen(m);smsLog(m,'done','اتضافت بعد مراجعة المدير');smsMark(m,'done');m.st='x';okN++}
+      else{m.err=$('toast').textContent||'متسجلتش';fl++}}
+    else{var man=m.flags.filter(function(f){return f.k==='man'})[0],x2=man&&S.tx.filter(function(t){return t.id==man.id&&!t.smsfp&&!t.del})[0];
+      if(x2){smsLink(m,x2);lnk++}else{smsSeen(m);smsLog(m,'rej','المدير ماضافهاش');smsMark(m,'rej');rej++}m.st='x'}});
+  S.smsq=S.smsq.filter(function(m){return m.st!=='x'});aud('مراجعة رسائل SMS ('+how+')','اتضاف '+okN+'، اتربط بيدوي '+lnk+'، اترفض '+rej+(fl?'، متسجلش '+fl:''));save();render();inb();
+  if(S.smsq.length){rvOpen();toast(fl+' عملية متسجلتش. شوف السبب جنب كل واحدة')}else{rvClose();toast('تمت المراجعة: اتضاف '+okN+(lnk?'، اتربط '+lnk:'')+(rej?'، اترفض '+rej:''))}}
+$('rvsel').onclick=function(){rvApply(Object.keys(RV.sel).filter(function(k){return RV.sel[k]}),'المحدد')};
+$('rvall').onclick=function(){var R=rvRows(),k=R.filter(smsRisky).length,ids=R.map(function(m){return String(m.lid)});if(!k)return rvApply(ids,'الكل');ask('فيه '+k+' عملية شكلها متسجلة يدوي أو مشكوك فيها. تضيف الكل برضه؟',null,function(){rvApply(ids,'الكل')})};
+$('rvnone').onclick=function(){ask('مش هيتضاف ولا عملية. اللي شكلها متسجلة يدوي هتتربط بالعملية اليدوية، والباقي هيترفض. تكمل؟',null,function(){rvApply([],'ولا حاجة')})};
+$('rvlater').onclick=rvClose;$('smsrv').onclick=rvOpen;
+/* ---- سحب الرسائل من خادم الربط ---- */
+var SMSI=null,SMSIat=0;
+smsPoll=async function(){var d=window.desktop;if(!d||!d.smsPeek||!me||pend||smsBusy||!licOk()||!hasFeat('sms'))return;smsBusy=true;try{
+  if(d.smsInfo&&Date.now()-SMSIat>60e3){SMSIat=Date.now();try{SMSI=await d.smsInfo()}catch(e){}}
+  var L=await d.smsPeek();if(!L||!L.length)return;L=L.slice().sort(function(a,b){return (a.ts||0)-(b.ts||0)});
+  for(var i=0;i<L.length;i++){var x=L[i];if(S.smsIds.indexOf(x.id)>-1){await d.smsAck([x.id]);continue}if(pend)break;
+    var r=smsIn({src:'link',sid:x.id,text:x.body,from:x.from,ts:x.ts,rcv:x.rcv});if(r==='busy')break;
+    S.smsIds.push(x.id);if(S.smsIds.length>3000)S.smsIds=S.smsIds.slice(-2000);save();await d.smsAck([x.id])}
+}catch(e){}finally{smsBusy=false}};
+/* ---- المزامنة: إيه اللي وصل وإيه اللي لسه ---- */
+function smsDevTxt(x,now){var m=(now-x.last)/60000,q=x.q||0;return E(x.name)+': '+(m<35?'<span class="gr">متصل</span>':'<span class="rr">منقطع من '+smsAgo(m)+'</span>')+' · '+(x.qAt?(q?'<span class="rr">على الموبايل '+q+' رسالة لسه ماوصلتش للكمبيوتر'+(x.old?' (أقدمها '+tm(x.old)+')':'')+'</span>':'<span class="gr">الموبايل مفيهوش رسايل متأخرة</span>')+' <small>(آخر تقرير '+tm(x.qAt)+')</small>':'<small>الموبايل محتاج تحديث للنسخة الجديدة عشان يبعت عدد الرسايل المتأخرة</small>')}
+async function smsSync(){var d=window.desktop,h=[];if(d&&d.smsInfo){await smsPoll();try{SMSI=await d.smsInfo();SMSIat=Date.now()}catch(e){SMSI=null}}
+  if(SMSI&&SMSI.ok){var now=SMSI.now||Date.now();if(!(SMSI.devices||[]).length)h.push('<div class="al">مفيش موبايل مربوط. اربطه من الإعدادات ← ربط تطبيق SMS</div>');(SMSI.devices||[]).forEach(function(x){h.push('<div>📱 '+smsDevTxt(x,now)+'</div>')});
+    h.push('<div>💻 على الكمبيوتر مستنية المعالجة: <b>'+(SMSI.pending||0)+'</b>'+(SMSI.pending&&pend?' (بعد ما تخلّص الرسالة المفتوحة)':'')+'</div>')}
+  else if(d&&d.smsInfo)h.push('<div class="al">خادم الربط مش شغال على الجهاز ده</div>');else h.push('<div class="mu">الربط بالموبايل متاح في نسخة الكمبيوتر بس</div>');
+  var q=S.smsq.length,bm=S.sms.filter(function(m){return m.fix}).length;h.push('<div>🕓 مستنية مراجعة المدير: <b>'+q+'</b></div>');if(bm)h.push('<div class="rr">⚠ '+bm+' رسالة رصيدها مش راكب على السيستم، ودي علامة إن فيه رسالة ماوصلتش للموبايل أصلًا أو اتسجلت غلط</div>');
+  $('smsst').innerHTML=h.join('')+'<small class="mu">آخر مزامنة '+tm(Date.now())+'</small>';if(q&&ADMIN())rvOpen();else toast('تمت المزامنة')}
+$('smssync').onclick=smsSync;
+/* ---- إعدادات الربط ---- */
+smsUi=function(){var d=window.desktop;$('smslk').hidden=!(d&&d.smsInfo);$('smslate').value=smsLate();if(!(d&&d.smsInfo))return;d.smsInfo().then(function(i){SMSI=i;SMSIat=Date.now();if(!i||!i.ok){$('smsinfo').innerHTML='<div class="al">خادم الربط غير متاح</div>';return}var now=i.now||Date.now();
+  var h='<div class="kv"><span>عنوان الكمبيوتر</span><span style="direction:ltr">'+(i.ips&&i.ips.length?i.ips.map(function(x){return E(x)+':'+i.port}).join(' / '):'غير متصل بشبكة')+'</span></div>';
+  if(i.code)h+='<div class="tot" style="direction:ltr">'+E(i.code.code)+'</div><p class="mu">الكود صالح 5 دقايق ولمرة واحدة.</p>';
+  h+=tblh(['الجهاز','الحالة',''],(i.devices||[]).map(function(x){return [E(x.name),smsDevTxt(x,now).replace(E(x.name)+': ',''),'<button class="btn rd" data-su="'+ea(x.id)+'">فصل</button>']}));
+  h+='<p class="mu">على الكمبيوتر مستنية المعالجة: '+(i.pending||0)+' · مستنية مراجعة المدير: '+S.smsq.length+'</p>';$('smsinfo').innerHTML=h}).catch(function(){})};
+$('smsref').onclick=smsUi;
+$('smslate').onchange=function(){if(!ADMIN())return toast('للمدير بس');var v=Math.max(0,Math.round(+this.value||0));S.smsCfg.late=v;aud('إعداد رسائل SMS المتأخرة',v?'بعد '+v+' دقيقة':'إيقاف');save();toast('اتحفظ')};
+/* ---- تنبيهات + مراجعة عند الدخول + فحص سلامة ---- */
+var _xa139=extraAlerts;extraAlerts=function(L){_xa139(L);var q=(S.smsq||[]).length;if(q)L.push(q+' عملية SMS مستنية مراجعة المدير (صفحة رسائل SMS)');
+  if(SMSI&&SMSI.ok){var now=SMSI.now||Date.now();(SMSI.devices||[]).forEach(function(x){var m=(now-x.last)/60000;if(m>=35)L.push('موبايل الـSMS ('+E(x.name)+') مش متصل من '+smsAgo(m));if(x.q)L.push('على موبايل الـSMS ('+E(x.name)+') '+x.q+' رسالة لسه ماوصلتش للكمبيوتر')})}};
+var _ent139=enter;enter=function(u){var r=_ent139.apply(this,arguments);smsBadge();if(S.smsq&&S.smsq.length&&ADMIN())setTimeout(function(){if(!pend&&!$('rvmod').classList.contains('on'))rvOpen()},900);return r};
+var _aud139=auditData;auditData=function(){var I=_aud139(),g={};S.tx.forEach(function(x){if(x.smsfp&&!x.del){if(g[x.smsfp])I.push('رسالة SMS واحدة متسجلة في عمليتين ('+g[x.smsfp]+' و '+x.id+')');else g[x.smsfp]=x.id}});
+  (S.smsq||[]).forEach(function(m){if(!m.p||!(m.p.amt>0)||!m.fp)I.push('عملية SMS معلقة تالفة '+m.lid)});return I};
+/* ===== /modules 1.3.9 ===== */
 /* ===== END modules ===== */
 S=load();defaults();$('rf').value=$('rto').value=ds(new Date());$('sms').value=SAMP[0];inb();fillW();fillU();
 var sid=null;try{sid=sessionStorage.getItem('cashSess')}catch(e){}
-var CHANGELOG=[{v:'1.3.8',items:['رصيد المحفظة قبل وبعد كل عملية بيظهر في قائمة المعاملات وفي تقرير «رصيد قبل/بعد ومطابقة SMS»، ولو رصيد الرسالة مختلف عن السيستم بتظهر علامة «فرق رصيد»','شاشة «مطابقة الأرصدة»: الفروق المفتوحة من الرسائل (سوّي أو تجاهل بسبب)، مطابقة يدوية بالرصيد الفعلي، وكل تسوية بتتسجل وتظهر في صافي الربح وسجل الأحداث','«سحب + إيداع مربوط»: العميل يحوّل على محفظة وانت تحوّل من محفظة تانية في خطوة واحدة، والعمولة تتخصم من المبلغ أو تتدفع كاش، والحذف والاسترجاع بالطرفين مع بعض','«عمولة بدون محفظة»: عمولة كاش لعملية اتعملت من موبايل العميل، بتدخل الدرج والأرباح من غير ما تلمس أرصدة المحافظ','الأدوار المخصصة: اعمل دور بصلاحيات محددة (منها الحذف ومطابقة الأرصدة وسجل الأحداث) واختاره لكل مستخدم','سجل الأحداث بفلاتر (تاريخ، مستخدم، نوع الحدث، بحث) وتصدير إكسل، والسجل بقى بيحتفظ بـ 5000 حدث بدل 400']},{v:'1.3.7',items:['شرائح العمولة لكل محفظة ولكل اتجاه (تحويل/استلام): مبلغ ثابت أو على الألف أو نسبة، مع تقريب لأعلى (مثلاً لأقرب 5)، وتحذير فوري من الفجوات والتداخل والانكسار بين الشرائح','عمولة خاصة لكل عميل (من كشف حساب العميل) بتتطبق تلقائي لما تكتب رقمه في التحويل','تختار رسوم الشبكة على المحل ولا على العميل (افتراضي من الإعدادات وتقدر تغيّره في كل تحويل)، والبرنامج بيوريك المطلوب من العميل','كارت كل محفظة بيعرض المتبقي من الحدود الأربعة (تحويل/استلام يومي وشهري)، ورسالة تخطي الحد بتقول المتبقي كام']},{v:'1.3.6',items:['المناديب: تغذية ماكينات الدفع من مندوب بالآجل (رصيد + عمولة)، سداد له على دفعات أو مرة واحدة من سند دفع، مهلة سداد وتنبيه بالمتأخر، كشف حساب وتقرير المناديب','عمولات المناديب بتتخصم من صافي الربح في الملخص الشامل ومن رأس المال، والمناديب مش بيظهروا في قائمة العملاء']},{v:'1.3.5',items:['واجهة جديدة: قائمة جانبية بمجموعات وأيقونات، لوحة تحكم باختصارات ورسم بياني لصافي الربح 7 أيام','شاشة POS بتصميم جديد: بلاطات منتجات بلمسة وتصنيفات، سلة وإجمالي كبير وزرار بيع واضح']},{v:'1.3.4',items:['سلة المحذوفات، لقطات رأس المال عند كل إغلاق وردية، تصدير CSV/إكسل من كل جدول وتقرير، وتنبيهات رقابة (بيع بأقل من التكلفة، خصومات كبيرة، مرتجعات وفروق جرد متكررة)']},{v:'1.3.3',items:['الأقساط (جدول وتحصيل وتذكير واتساب) والصيانة (تذاكر وعربون وقطع غيار) وشراء الأجهزة المستعملة']},{v:'1.3.2',items:['ماكينات الدفع (فوري / أمان / مصاري …): خدمات وعمولات وتغذية وتسوية ومطابقة كشف الحساب']},{v:'1.3.1',items:['الأجهزة بالـIMEI: ضمان وبحث وملصقات باركود واستبدال جهاز قديم']},{v:'1.3.0',items:['نقطة البيع POS: سلة وباركود ودفع مختلط (كاش/محفظة/آجل) وخصم ومرتجعات وفاتورة حرارية 58/80 مم وإرسال واتساب']},{v:'1.2.9',items:['المنتجات والمخزون والمشتريات: تكلفة متوسطة وحد طلب وجرد واستيراد من إكسل']},{v:'1.2.8',items:['العملاء والموردين: كشف حساب وسندات قبض ودفع وإرسال واتساب']},{v:'1.2.7',items:['قواعد رسوم التحويل قابلة للتعديل لكل شركة (نفس الشبكة / شبكة أخرى، ثابت أو نسبة بحد أدنى وأقصى)']},{v:'1.2.6',items:['تحديث تلقائي: البرنامج بيعرض «يوجد تحديث متاح» لما ينزل إصدار جديد، وبيتحدّث بضغطة بعد أخذ نسخة احتياطية','كارت «الإصدار والتحديثات» في الإعدادات مع زر التحقق من وجود تحديث','رسالة «ما الجديد» بعد كل تحديث']},{v:'1.2.5',items:['رسوم التحويل في شاشة «تحويل جديد»: 1 ج ثابتة، وإنستا باي 0.1% بحد أدنى 0.5 وأقصى 20 ج، وتقدر تعدّلها','الرسوم بتتخصم من رصيد المحفظة وبتظهر في صافي الربح']},{v:'1.2.4',items:['نظام اشتراك جديد: تجربة 7 أيام ثم تفعيل بكود مربوط بجهازك','بعد انتهاء الاشتراك فيه 3 أيام سماح وبعدها قراءة فقط (بياناتك محفوظة)','طلب الاشتراك عبر واتساب برقم جهازك بضغطة']},{v:'1.2.3',items:['رسوم إنستا باي 0.1% بحد أدنى 0.5 وأقصى 20 ج']},{v:'1.2.1',items:['كاش الخزنة منفصل عن كاش الدرج: عند قفل الوردية الكاش بيتنقل للخزنة، وفي البداية بتسحب اللي محتاجه منها','أي زيادة عن الخزنة بتتسجل إيداع جديد أو فرق جرد، ومفيش عجز وهمي']}];
+var CHANGELOG=[{v:'1.3.9',items:['حماية رسائل SMS من التكرار: كل عملية ليها بصمة من رقم العملية (أو التاريخ والوقت والمبلغ والرقم والرصيد لو مفيش رقم عملية). نفس الرسالة لو اتبعتت مرتين مش هتتضاف تاني، ولو العميل حوّل مرتين فعلًا الاتنين هيتضافوا مع تنبيه', 'كشف الرسائل المزيفة: الرسالة الجاية من رقم موبايل عادي، أو رقم المحفظة اللي فيها مش من محافظك، أو وقتها في المستقبل، بتستنى مراجعة المدير ومش بتتسجل لوحدها. والرصيد اللي مش راكب أو الرسالة الملصوقة يدوي بيوقفوا التسجيل التلقائي', 'لو النت أو الموبايل أو الكمبيوتر فصل: الرسائل اللي توصل متأخر بتستنى المدير. بيظهرله تنبيه وشاشة مراجعة فيها: أضف المحدد، أو أضف الكل، أو ماتضفش حاجة، أو بعدين. والعملية اللي شكلها اتسجلت يدوي بتتربط بالعملية اليدوية من غير ما تتحسب مرتين', 'زرار مزامنة في صفحة رسائل SMS بيوضح الموبايل متصل ولا لأ، وكام رسالة لسه على الموبايل، وكام مستنية على الكمبيوتر، وكام مستنية المدير', 'تطبيق الأندرويد: حالة لكل رسالة (لسه على الموبايل، وصلت الكمبيوتر، اتسجلت، مكررة، مستنية المدير، اترفضت)، وإعادة إرسال تلقائي أول ما الشبكة ترجع، وزرار مزامنة', 'لو الكاشير لغى رسالة أو البرنامج اتقفل والرسالة مفتوحة، الرسالة مش بتضيع وبتروح للمدير']},{v:'1.3.8',items:['رصيد المحفظة قبل وبعد كل عملية بيظهر في قائمة المعاملات وفي تقرير «رصيد قبل/بعد ومطابقة SMS»، ولو رصيد الرسالة مختلف عن السيستم بتظهر علامة «فرق رصيد»','شاشة «مطابقة الأرصدة»: الفروق المفتوحة من الرسائل (سوّي أو تجاهل بسبب)، مطابقة يدوية بالرصيد الفعلي، وكل تسوية بتتسجل وتظهر في صافي الربح وسجل الأحداث','«سحب + إيداع مربوط»: العميل يحوّل على محفظة وانت تحوّل من محفظة تانية في خطوة واحدة، والعمولة تتخصم من المبلغ أو تتدفع كاش، والحذف والاسترجاع بالطرفين مع بعض','«عمولة بدون محفظة»: عمولة كاش لعملية اتعملت من موبايل العميل، بتدخل الدرج والأرباح من غير ما تلمس أرصدة المحافظ','الأدوار المخصصة: اعمل دور بصلاحيات محددة (منها الحذف ومطابقة الأرصدة وسجل الأحداث) واختاره لكل مستخدم','سجل الأحداث بفلاتر (تاريخ، مستخدم، نوع الحدث، بحث) وتصدير إكسل، والسجل بقى بيحتفظ بـ 5000 حدث بدل 400']},{v:'1.3.7',items:['شرائح العمولة لكل محفظة ولكل اتجاه (تحويل/استلام): مبلغ ثابت أو على الألف أو نسبة، مع تقريب لأعلى (مثلاً لأقرب 5)، وتحذير فوري من الفجوات والتداخل والانكسار بين الشرائح','عمولة خاصة لكل عميل (من كشف حساب العميل) بتتطبق تلقائي لما تكتب رقمه في التحويل','تختار رسوم الشبكة على المحل ولا على العميل (افتراضي من الإعدادات وتقدر تغيّره في كل تحويل)، والبرنامج بيوريك المطلوب من العميل','كارت كل محفظة بيعرض المتبقي من الحدود الأربعة (تحويل/استلام يومي وشهري)، ورسالة تخطي الحد بتقول المتبقي كام']},{v:'1.3.6',items:['المناديب: تغذية ماكينات الدفع من مندوب بالآجل (رصيد + عمولة)، سداد له على دفعات أو مرة واحدة من سند دفع، مهلة سداد وتنبيه بالمتأخر، كشف حساب وتقرير المناديب','عمولات المناديب بتتخصم من صافي الربح في الملخص الشامل ومن رأس المال، والمناديب مش بيظهروا في قائمة العملاء']},{v:'1.3.5',items:['واجهة جديدة: قائمة جانبية بمجموعات وأيقونات، لوحة تحكم باختصارات ورسم بياني لصافي الربح 7 أيام','شاشة POS بتصميم جديد: بلاطات منتجات بلمسة وتصنيفات، سلة وإجمالي كبير وزرار بيع واضح']},{v:'1.3.4',items:['سلة المحذوفات، لقطات رأس المال عند كل إغلاق وردية، تصدير CSV/إكسل من كل جدول وتقرير، وتنبيهات رقابة (بيع بأقل من التكلفة، خصومات كبيرة، مرتجعات وفروق جرد متكررة)']},{v:'1.3.3',items:['الأقساط (جدول وتحصيل وتذكير واتساب) والصيانة (تذاكر وعربون وقطع غيار) وشراء الأجهزة المستعملة']},{v:'1.3.2',items:['ماكينات الدفع (فوري / أمان / مصاري …): خدمات وعمولات وتغذية وتسوية ومطابقة كشف الحساب']},{v:'1.3.1',items:['الأجهزة بالـIMEI: ضمان وبحث وملصقات باركود واستبدال جهاز قديم']},{v:'1.3.0',items:['نقطة البيع POS: سلة وباركود ودفع مختلط (كاش/محفظة/آجل) وخصم ومرتجعات وفاتورة حرارية 58/80 مم وإرسال واتساب']},{v:'1.2.9',items:['المنتجات والمخزون والمشتريات: تكلفة متوسطة وحد طلب وجرد واستيراد من إكسل']},{v:'1.2.8',items:['العملاء والموردين: كشف حساب وسندات قبض ودفع وإرسال واتساب']},{v:'1.2.7',items:['قواعد رسوم التحويل قابلة للتعديل لكل شركة (نفس الشبكة / شبكة أخرى، ثابت أو نسبة بحد أدنى وأقصى)']},{v:'1.2.6',items:['تحديث تلقائي: البرنامج بيعرض «يوجد تحديث متاح» لما ينزل إصدار جديد، وبيتحدّث بضغطة بعد أخذ نسخة احتياطية','كارت «الإصدار والتحديثات» في الإعدادات مع زر التحقق من وجود تحديث','رسالة «ما الجديد» بعد كل تحديث']},{v:'1.2.5',items:['رسوم التحويل في شاشة «تحويل جديد»: 1 ج ثابتة، وإنستا باي 0.1% بحد أدنى 0.5 وأقصى 20 ج، وتقدر تعدّلها','الرسوم بتتخصم من رصيد المحفظة وبتظهر في صافي الربح']},{v:'1.2.4',items:['نظام اشتراك جديد: تجربة 7 أيام ثم تفعيل بكود مربوط بجهازك','بعد انتهاء الاشتراك فيه 3 أيام سماح وبعدها قراءة فقط (بياناتك محفوظة)','طلب الاشتراك عبر واتساب برقم جهازك بضغطة']},{v:'1.2.3',items:['رسوم إنستا باي 0.1% بحد أدنى 0.5 وأقصى 20 ج']},{v:'1.2.1',items:['كاش الخزنة منفصل عن كاش الدرج: عند قفل الوردية الكاش بيتنقل للخزنة، وفي البداية بتسحب اللي محتاجه منها','أي زيادة عن الخزنة بتتسجل إيداع جديد أو فرق جرد، ومفيش عجز وهمي']}];
 function vcmp(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<3;i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d}return 0}
 function maybeWhatsNew(){if(S.lastSeenVersion===APPV)return;var last=S.lastSeenVersion,fresh=!last&&(!S.users||!S.users.length);S.lastSeenVersion=APPV;try{save()}catch(e){}if(fresh)return;
   var en=CHANGELOG.filter(function(c){return last?(vcmp(c.v,last)>0&&vcmp(c.v,APPV)<=0):c.v===APPV});if(!en.length)return;
