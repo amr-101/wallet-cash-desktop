@@ -1,9 +1,9 @@
-# DEVELOPMENT_PROGRESS.md  (آخر تحديث: v1.3.7)
+# DEVELOPMENT_PROGRESS.md  (آخر تحديث: v1.3.8)
 
 ## الهيكل
 - `app/index.html` ملف واحد (واجهة RTL كاملة، أوفلاين). الأقسام الجديدة (1.2.7 → 1.3.4) جوه الملف بين `/* ===== BEGIN modules ===== */` و`/* ===== END modules ===== */`.
 - `main.js` / `preload.js` / `store.js`: تخزين JSON + نسخ احتياطي + ترخيص NM2 + تحديث تلقائي (electron-updater).
-- `test/`: `license.test.js` (27) + `fee.test.js` (20) + `commission.test.js` (187) + `app.e2e.test.js` (سيناريو كامل بـ jsdom مع `auditData()` بعد كل خطوة). التشغيل: `npm test`.
+- `test/`: `license.test.js` (27) + `fee.test.js` (20) + `commission.test.js` (187) + `v138.test.js` (115) + `app.e2e.test.js` (سيناريو كامل بـ jsdom مع `auditData()` بعد كل خطوة). التشغيل: `npm test`.
 - مولّد التراخيص `license-generator.html` (فيه المفتاح الخاص — **مش بيترفع على GitHub**).
 
 ## مكتمل ومُختبر (jsdom/Node فقط)
@@ -49,3 +49,11 @@
 - الحدود: `limLeft()` + كارت المحفظة (`walv`) ولوحة التحويل ورسائل التخطي.
 - اتختبر (jsdom/Node): `test/commission.test.js` + fuzz بشرائح ورسوم على العميل + mutation (كسر `cd`/الفجوة/التقريب/المتبقي بيوقع الاختبارات).
 - مش متختبر: ويندوز حقيقي، طابعة، APK، SMS حقيقية (زي ما هو).
+
+## 1.3.8 – مطابقة الرصيد مع SMS + مربوطة + عمولة بدون محفظة + أدوار + سجل أحداث
+- الكود: بلوك «modules 1.3.8» آخر الـmodules في `app/index.html` (wrappers على addTx/walMv/nav/render/setv/enter/auditData، وإعادة تعريف `aud`/`can`/`applyPerm`). تعديلات صغيرة في القلب: سطر القائمة (`txTag`/`txBal`)، خصم POS (`permOf().disc`)، `NEWREP.all` و`dashx` (عمولات بدون محفظة + فروق المطابقة).
+- البيانات الجديدة: `tx.bb/ba` (رصيد قبل/بعد)، `tx.sb/sd/smsid/rcd` (رصيد الرسالة/الفرق/رقم الرسالة/التسوية: id أو −1 تجاهل)، `tx.lk` (رقم العملية المربوطة)، `wm.bb/ba`، `S.rc[]` (مطابقات: w,d,from,to,why,tx)، `S.co[]` (عمولات بدون محفظة: d,ph,amt,c,del)، `S.roles[]` ({id,name,p:{cost,price,ret,stock,del,rec,log,disc}}) و`user.rid`، و`log[].sh`.
+- القواعد: التسوية = `walMv(...,'RC')`، العمولة = `cashMv('com',...,'CO-id')`، المربوطة = `addTx` مرتين (التحويل الأول ثم الاستلام، ولو الاستلام فشل التحويل بيترجع). `auditData` الجديد بيفحص: قبل/بعد، اكتمال الطرفين، مجموع `S.co` = حركات `CO-`، مجموع `S.rc` = حركات `RC`.
+- قرارات: فرق أكتر من 0.5 ج = فرق (نفس حد صندوق SMS القديم). رسوم الشبكة في المربوطة على المحل. العمولة بدون محفظة كاش بس. الصلاحيات الجديدة (حذف/مطابقة/سجل) متاحة من الأدوار بس، والصلاحيات العامة زي ما هي.
+- اتختبر (jsdom/Node): `test/v138.test.js` + fuzz (3 seeds) + mutation.
+- مش متختبر: ويندوز حقيقي، طابعة، APK، رسائل SMS حقيقية (أرقام الرصيد في القوالب لسه محتاجة عينات حقيقية).
