@@ -5,6 +5,7 @@ const fs = require('fs');
 const { createStore } = require('./store');
 const crypto = require('crypto');
 const os = require('os');
+const { createSmsServer } = require('./sms-server');
 
 app.setName('CashTech');
 // توفير رامات وتوافق مع الأجهزة القديمة
@@ -58,6 +59,18 @@ function explainUpdateError(e) {
   else if (/401|403|rate limit/i.test(m)) message = 'GitHub رفض الطلب: ممكن الـ repository يكون خاص أو عدّيت حد الطلبات.';
   else if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|ECONNRESET|EAI_AGAIN|ERR_INTERNET|ERR_NAME|ERR_CONNECTION|net::/i.test(m)) message = 'مقدرتش أوصل لـ GitHub. اتأكد من الإنترنت وإن الجدار الناري أو الـ VPN مش بيمنع github.com.';
   return { ok: false, message, detail: m.replace(/\s+/g, ' ').slice(0, 220) };
+}
+
+let smsSrv = null;
+function lanIps() { const o = []; const n = os.networkInterfaces(); Object.keys(n).forEach(k => (n[k] || []).forEach(a => { if (a.family === 'IPv4' && !a.internal) o.push(a.address); })); return o; }
+function setupSms() {
+  try { smsSrv = createSmsServer(path.join(app.getPath('userData'), 'CashTechLink')); smsSrv.listen(8765).catch(() => {}); } catch (e) { smsSrv = null; }
+  ipcMain.handle('sms-info', () => smsSrv ? Object.assign(smsSrv.info(), { ips: lanIps(), ok: true }) : { ok: false });
+  ipcMain.handle('sms-newcode', () => smsSrv ? smsSrv.newCode() : null);
+  ipcMain.handle('sms-peek', () => smsSrv ? smsSrv.peek() : []);
+  ipcMain.handle('sms-ack', (e, ids) => smsSrv ? smsSrv.ack(Array.isArray(ids) ? ids : []) : false);
+  ipcMain.handle('sms-unpair', (e, id) => smsSrv ? smsSrv.unpair(String(id)) : false);
+  app.on('before-quit', () => { if (smsSrv) smsSrv.close(); });
 }
 function setupAutoUpdate() {
   if (!app.isPackaged) return;
@@ -123,6 +136,7 @@ if (!app.requestSingleInstanceLock()) {
     ipcMain.handle('cash:info', () => store.info());
     setupLicenseIpc();
     setupUpdateIpc();
+    setupSms();
     setupAutoUpdate();
     // نسخة احتياطية تلقائية لو آخر نسخة أقدم من 24 ساعة
     try { if (fs.existsSync(store.file) && Date.now() - store.info().lastMs > 24 * 3600 * 1000) store.backup('auto'); } catch (e) {}

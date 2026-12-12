@@ -14,5 +14,10 @@ contextBridge.exposeInMainWorld('desktop', {
   downloadUpdate: () => ipcRenderer.invoke('update-download'),
   installUpdate: () => ipcRenderer.invoke('update-install'),
   dismissUpdate: v => ipcRenderer.invoke('update-dismiss', v),
+  smsInfo: () => ipcRenderer.invoke('sms-info'),
+  smsNewCode: () => ipcRenderer.invoke('sms-newcode'),
+  smsPeek: () => ipcRenderer.invoke('sms-peek'),
+  smsAck: ids => ipcRenderer.invoke('sms-ack', ids),
+  smsUnpair: id => ipcRenderer.invoke('sms-unpair', id),
   onUpdate: cb => { ipcRenderer.on('update', (e, msg) => cb(msg)); }
 });
