@@ -1,9 +1,9 @@
-# DEVELOPMENT_PROGRESS.md  (آخر تحديث: v1.3.8)
+# DEVELOPMENT_PROGRESS.md  (آخر تحديث: v1.3.9)
 
 ## الهيكل
 - `app/index.html` ملف واحد (واجهة RTL كاملة، أوفلاين). الأقسام الجديدة (1.2.7 → 1.3.4) جوه الملف بين `/* ===== BEGIN modules ===== */` و`/* ===== END modules ===== */`.
 - `main.js` / `preload.js` / `store.js`: تخزين JSON + نسخ احتياطي + ترخيص NM2 + تحديث تلقائي (electron-updater).
-- `test/`: `license.test.js` (27) + `fee.test.js` (20) + `commission.test.js` (187) + `v138.test.js` (115) + `app.e2e.test.js` (سيناريو كامل بـ jsdom مع `auditData()` بعد كل خطوة). التشغيل: `npm test`.
+- `test/`: `license.test.js` (27) + `fee.test.js` (20) + `commission.test.js` (187) + `v138.test.js` (115) + `smsguard.test.js` (74) + `app.e2e.test.js` (سيناريو كامل بـ jsdom مع `auditData()` بعد كل خطوة). التشغيل: `npm test`.
 - مولّد التراخيص `license-generator.html` (فيه المفتاح الخاص — **مش بيترفع على GitHub**).
 
 ## مكتمل ومُختبر (jsdom/Node فقط)
@@ -57,3 +57,10 @@
 - قرارات: فرق أكتر من 0.5 ج = فرق (نفس حد صندوق SMS القديم). رسوم الشبكة في المربوطة على المحل. العمولة بدون محفظة كاش بس. الصلاحيات الجديدة (حذف/مطابقة/سجل) متاحة من الأدوار بس، والصلاحيات العامة زي ما هي.
 - اتختبر (jsdom/Node): `test/v138.test.js` + fuzz (3 seeds) + mutation.
 - مش متختبر: ويندوز حقيقي، طابعة، APK، رسائل SMS حقيقية (أرقام الرصيد في القوالب لسه محتاجة عينات حقيقية).
+
+## 1.3.9 – حماية رسائل SMS
+- كل الكود في بلوك `modules 1.3.9` قبل `END modules`. بيستبدل: `fin` و`$('sendsms').onclick` و`$('mcancel').onclick` و`inb` و`smsPoll` و`smsUi`، ويلف `defaults`/`extraAlerts`/`enter`/`auditData`. `setInterval` بقى بينادي `smsPoll()` بالاسم عشان الاستبدال يشتغل.
+- مدخل واحد لأي رسالة: `smsIn({src:'link'|'paste',text,from,ts,sid})` ← `parse` ← `smsFp` ← `smsDupOf` ← `smsFlags` (hold = للمدير، warn = يوقف العداد، info = تنبيه بس) ← `smsHold` أو `smsOpen`.
+- بيانات جديدة: `S.smsq` (معلقة للمدير)، `S.smsfp` (بصمات اتقرر فيها، آخر 5000)، `S.smsIds` (ids الخادم اللي اتعالجت، آخر 3000)، `S.smsCfg.late`، `S.smsLive`. على المعاملة: `smsfp`، `bts` وقت الرسالة، `ssrc`، `late`، `rvb` المراجِع، `smsLk`/`sref` للربط باليدوي.
+- الخادم: `st.state[key]={s,n,at}`؛ `mark(list)`؛ `/status`؛ `/ping` بـ `q`/`old` (التوقيع `ping\nts\nq\nold`، والقديم `ping\nts` لسه مقبول للنسخ القديمة).
+- **مش مختبر:** الـAPK الجديد على موبايل حقيقي، رسائل SMS حقيقية (أسماء المرسلين الفعلية لفودافون كاش والبنوك، لو بنك بيبعت من رقم طويل هيتعلّم «مشكوك» ويروح للمدير)، فرق الساعة بين الموبايل والكمبيوتر.
