@@ -81,7 +81,7 @@ E("S.co[0].c+=1");ok(E('auditData()').some(x=>x.includes('بدون محفظة'))
 E("nav('com')");$('col').querySelector('[data-cod]').click();answer('غلط');ok(E('S.co[0].del')===true&&Math.abs(cash()-C0)<0.001,'co delete reverses cash');audit('co delete');
 
 // ===== 5) أدوار مخصصة =====
-E("nav('set')");ok($('ur').innerHTML.includes('موظف'),'role select');set('ron','كاشير');E("roForm()");set('ron','كاشير');$('ro_del').checked=true;$('ro_log').checked=true;set('rodisc','3');click('rosave');ok(E('S.roles.length')===1,'role added '+say());
+E("nav('set')");ok($('ur').innerHTML.includes('موظف'),'role select');set('ron','كاشير');E("roForm()");set('ron','كاشير');$('ro_tx_del').checked=true;$('ro_co_del').checked=true;/* 1.4.0: «del» اتقسمت لحذف المعاملات وحذف العمولات */$('ro_log').checked=true;set('rodisc','3');click('rosave');ok(E('S.roles.length')===1,'role added '+say());
 const RID=E('S.roles[0].id');ok($('rol').innerHTML.includes('كاشير'),'role listed');
 const rb=$('ulist').querySelector('[data-urole="901"]');ok(!!rb,'role button on staff row');rb.click();set('g_ro',String(RID));click('gok');ok(E('S.users[1].rid')===RID,'role assigned');
 E("me=S.users[1];enter(me)");ok($('who').textContent.includes('كاشير'),'header shows role');ok(E("can('del')")&&E("can('log')")&&!E("can('cost')")&&!E("can('rec')"),'role permissions');ok(E('permOf().disc')===3,'role discount');
@@ -90,7 +90,7 @@ ok(W.document.body.classList.contains('candel'),'candel class');
 E("addTx({t:'send',w:5,phone:'01099999999',amt:50,com:1,fee:0,fb:'s'})");const tid=E('S.tx[0].id');E("nav('tx')");$('list').querySelector('[data-d="'+tid+'"]').click();answer('خطأ كاشير');ok(E('S.tx[0].del')===true,'staff with del permission deletes');audit('staff delete');
 E("me=S.users[0];enter(me)");E("nav('set')");$('rol').querySelector('[data-rod]').click();answer();ok(E('S.roles.length')===0&&E('S.users[1].rid')===undefined,'role deleted, user back to general');
 E("me=S.users[1];enter(me)");ok(!E("can('del')")&&$('n-log').hidden,'general staff: no del/log');E("nav('log')");ok(E('cur')==='dash','log blocked for general staff');
-E("addTx({t:'send',w:5,phone:'01099999999',amt:50,com:1,fee:0,fb:'s'})");const tid2=E('S.tx[0].id');$('list').querySelector('[data-d="'+tid2+'"]').click();ok(say().includes('صلاحية')&&!E('S.tx[0].del'),'general staff cannot delete');
+E("addTx({t:'send',w:5,phone:'01099999999',amt:50,com:1,fee:0,fb:'s'})");const tid2=E('S.tx[0].id');ok(!$('list').querySelector('[data-d="'+tid2+'"]'),'1.4.0: delete button hidden for general staff');E('txDel('+tid2+')');ok(say().includes('صلاحية')&&!E('S.tx[0].del'),'general staff cannot delete');
 E("me=S.users[0];enter(me)");
 // إضافة مستخدم بدور مباشرة
 E("nav('set')");set('ron','مشرف');$('ro_rec').checked=true;click('rosave');const R2=E('S.roles[0].id');E("fillUr()");set('un','سعيد');set('up','123456');$('ur').value='r'+R2;await E("$('uadd').onclick()");await new Promise(r=>setTimeout(r,300));try{click('aok')}catch(e){}

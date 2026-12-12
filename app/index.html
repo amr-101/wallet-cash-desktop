@@ -160,6 +160,24 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:10px}
 .quick button{padding:14px 8px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);cursor:pointer;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px}
 .quick button:hover{border-color:var(--ac);background:var(--sf2)}.quick .qi{font-size:22px}
 @media(min-width:861px){#nav{max-height:calc(100vh - 90px);overflow-y:auto}}
+/* 1.4.0: واجهة مبسطة + شرح «؟» + صلاحيات */
+.hq{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--bd);background:var(--sf2);color:var(--bl);font:800 12px/1 Cairo,Tahoma,Arial,sans-serif;cursor:help;margin-inline-start:6px;padding:0;vertical-align:middle;flex:none}
+.hq:hover,.hq:focus-visible,.hq[aria-expanded=true]{background:var(--bl);color:#fff;border-color:var(--bl)}
+body.nohelp .hq{display:none!important}
+#hlp{position:fixed;z-index:60;max-width:320px;background:var(--tx);color:var(--bg);padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.8;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none;white-space:pre-line}
+#hlp.on{display:block}
+#at{white-space:pre-line}
+#nav:not(.all) button.nmore{display:none}
+#nav .ng.nghide{display:none}
+#n-more{color:var(--mu);border:1px dashed var(--bd)!important;margin-top:6px}
+.stb{margin:0 0 6px}.stb button{font-weight:700;padding:6px 14px}
+.scrl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 12px}.scrl .chk{margin:6px 0}
+table.pmg td,table.pmg th{text-align:center}table.pmg td:first-child,table.pmg th:first-child{text-align:start}
+table.pmg tr.pgh th{background:var(--sf2);color:var(--tx);text-align:start;font-weight:800}
+table.pmg input{width:18px;height:18px;padding:0}
+#fwd,#wld,#ptod{margin-top:8px}#fwd summary,#wld summary,#ptod summary{color:var(--bl);font-weight:600}
+.sub{font-size:14px;margin:14px 0 6px}
+.eh{font-size:12px}
 </style>
 </head>
 <body>
@@ -230,6 +248,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:10px}
   <button id="n-rep" class="adm"><span class="ic">📊</span>التقارير</button>
   <button id="n-log"><span class="ic">🗂</span>سجل الأحداث</button>
   <button id="n-set" class="adm"><span class="ic">⚙️</span>الإعدادات</button>
+  <button id="n-more" type="button" aria-expanded="false"><span class="ic">⋯</span><span id="n-mt">المزيد</span></button>
 </nav>
 <main>
   <div class="col">
@@ -247,7 +266,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:10px}
         <div><label for="cm">العمولة (جنيه)</label><input id="cm" type="number" min="0" value="0" inputmode="decimal"></div>
       </div>
       <small class="mu" id="cmh"></small>
-      <div id="fw"><label for="fnet">شبكة المستلم (لحساب الرسوم)</label><select id="fnet"><option value="same">نفس الشبكة</option><option value="oth">شبكة أخرى</option></select><label for="fe">رسوم التحويل (جنيه)</label><input id="fe" type="number" min="0" value="0" inputmode="decimal"><small class="mu" id="feh"></small><label for="fby">رسوم الشبكة على</label><select id="fby"><option value="s">المحل (بتتخصم من الربح)</option><option value="c">العميل (بيدفعها مع المبلغ)</option></select></div>
+      <div id="fw"><details id="fwd"><summary id="fsum">رسوم الشبكة</summary><label for="fnet">شبكة المستلم (لحساب الرسوم)</label><select id="fnet"><option value="same">نفس الشبكة</option><option value="oth">شبكة أخرى</option></select><label for="fe">رسوم التحويل (جنيه)</label><input id="fe" type="number" min="0" value="0" inputmode="decimal"><small class="mu" id="feh"></small><label for="fby">رسوم الشبكة على</label><select id="fby"><option value="s">المحل (بتتخصم من الربح)</option><option value="c">العميل (بيدفعها مع المبلغ)</option></select></details></div>
       <p class="mu" id="tth" style="margin:6px 0 0"></p>
       <div class="chk"><input type="checkbox" id="df"><label for="df" style="margin:0">أجّل (دين على العميل)</label></div>
       <button class="btn pri" id="go" style="width:100%">تأكيد المعاملة</button>
@@ -255,7 +274,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:10px}
     </section>
     <section class="card" aria-labelledby="h-sms" data-views="sms">
       <h2 id="h-sms">صندوق رسائل SMS (فودافون كاش وإنستا باي) <span class="tag am">تجريبي</span></h2>
-      <div class="al" style="margin:0 0 10px">تجريبي: قوالب التحليل مبنية على رسائل نموذجية. لو الرسالة مفهمتش هتتحفظ للمراجعة اليدوية. الربط التلقائي من إعدادات ← ربط تطبيق SMS.</div>
+      <div class="al" style="margin:0 0 10px">تجريبي: قوالب التحليل مبنية على رسائل نموذجية. لو الرسالة مفهمتش هتتحفظ للمراجعة اليدوية. الربط التلقائي من الإعدادات ← متقدم ← ربط تطبيق SMS.</div>
       <div class="chips" id="samples"><button data-s="0">استلام فودافون كاش</button><button data-s="1">تحويل فودافون كاش</button><button data-s="2">استلام إنستا باي</button><button data-s="3">تحويل إنستا باي</button></div>
       <label for="sms">نص الرسالة</label>
       <textarea id="sms"></textarea>
@@ -300,6 +319,8 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:10px}
       <div class="noprint" style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="rgo">عرض التقرير</button><button class="btn" id="rpr">طباعة</button><button class="btn" id="rcp">نسخ للإكسل</button><button class="btn xl" data-x="rout" data-n="تقرير">تصدير CSV</button></div>
       <div class="sc" id="rout" style="margin-top:12px"></div>
     </section>
+    <section class="card" id="stabs" data-views="set" data-st="*" aria-label="أقسام الإعدادات"><div class="chips stb" id="stb"></div><p class="mu" id="stbh" style="margin:0"></p></section>
+    <section class="card" aria-labelledby="h-scr" data-views="set"><h2 id="h-scr">شكل البرنامج والقائمة</h2><p class="mu" style="margin-top:0">علّم على الشاشات اللي تظهر في القائمة الجانبية. الباقي بيفضل موجود تحت «المزيد». <span id="scrmode"></span></p><div id="scrl" class="scrl"></div><div class="chk"><input type="checkbox" id="uihelp"><label for="uihelp" style="margin:0">إظهار علامات الشرح «؟» جنب الحقول</label></div><div class="mact"><button class="btn pri" id="scrsave">حفظ</button><button class="btn" id="scrauto">رجّع الافتراضي (تلقائي)</button></div></section>
     <section class="card" aria-labelledby="h-cm" data-views="set">
       <h2 id="h-cm">قاعدة العمولة الأساسية</h2><p class="mu" style="margin-top:0">بتستخدم لو مفيش شرائح للمحفظة، أو المبلغ وقع في فجوة بين الشرائح.</p>
       <div class="row2"><div><label for="cb">حجم الشريحة (جنيه)</label><input id="cb" type="number" min="1"></div><div><label for="cr">العمولة لكل شريحة (جنيه)</label><input id="cr" type="number" min="0" step="0.5"></div></div>
@@ -370,25 +391,22 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:10px}
       <label for="wt">نوع المحفظة</label><select id="wt"><option value="vf">فودافون كاش</option><option value="ip">إنستا باي</option><option value="et">اتصالات كاش</option><option value="or">أورانج كاش (موبينيل)</option><option value="we">وي باي</option></select>
       <div class="row2"><div><label for="wn">الاسم (اختياري)</label><input id="wn"></div><div><label for="wp">الرقم أو العنوان</label><input id="wp" maxlength="40"></div></div>
       <label for="wb">الرصيد الافتتاحي (جنيه)</label><input id="wb" type="number" min="0" value="0">
+      <details id="wld"><summary>حدود المحفظة (اختياري): الافتراضي تحويل 60,000 واستلام 100,000 في اليوم، و200,000 في الشهر</summary>
       <p class="mu" style="margin:12px 0 0"><b>حدود المحفظة</b> (جنيه)</p>
       <div class="row2"><div><label for="wl1">تحويل يومي</label><input id="wl1" type="number" min="1" value="60000"></div><div><label for="wl2">استلام يومي</label><input id="wl2" type="number" min="1" value="100000"></div></div>
       <div class="row2"><div><label for="wl3">تحويل شهري</label><input id="wl3" type="number" min="1" value="200000"></div><div><label for="wl4">استلام شهري</label><input id="wl4" type="number" min="1" value="200000"></div></div>
       <p class="mu" style="margin:12px 0 0"><b>المستخدم من الحدود قبل إضافتها هنا</b> (جنيه)</p>
       <div class="row2"><div><label for="wu1">تحويل يومي</label><input id="wu1" type="number" min="0" value="0"></div><div><label for="wu2">استلام يومي</label><input id="wu2" type="number" min="0" value="0"></div></div>
       <div class="row2"><div><label for="wu3">تحويل شهري</label><input id="wu3" type="number" min="0" value="0"></div><div><label for="wu4">استلام شهري</label><input id="wu4" type="number" min="0" value="0"></div></div>
+      </details>
       <button class="btn pri" id="wadd" style="width:100%;margin-top:10px">إضافة المحفظة</button>
     </section>
     <section class="card" aria-labelledby="h-fe" data-views="set"><h2 id="h-fe">قواعد رسوم التحويل (قابلة للتعديل)</h2><p class="mu" style="margin-top:0">الأرقام الافتراضية تقريبية وبتختلف من شركة لأخرى وبتتغير مع الوقت، فعدّلها حسب الجدول الرسمي لكل شركة. «نفس الشبكة» لما المستلم على نفس الشركة، و«شبكة أخرى» لما يكون على شركة تانية. النسبة بالنسبة المئوية (٪).</p><div class="sc"><table id="fetbl"></table></div><div class="mact"><button class="btn pri" id="fesave">حفظ القواعد</button><button class="btn" id="fedef">استرجاع الافتراضي</button></div></section>
-    <section class="card" aria-labelledby="h-pm" data-views="set"><h2 id="h-pm">المتجر والصلاحيات والفاتورة</h2>
+    <section class="card" aria-labelledby="h-pm" data-views="set"><h2 id="h-pm">بيانات المحل والفاتورة</h2>
       <div class="row2"><div><label for="shn">اسم المحل (يظهر على الفاتورة)</label><input id="shn"></div><div><label for="shp">تليفون المحل</label><input id="shp"></div></div>
       <div class="row2"><div><label for="shf">سطر أسفل الفاتورة</label><input id="shf" placeholder="شكراً لتعاملكم"></div><div><label for="rw">عرض ورق الفاتورة</label><select id="rw"><option value="w80">80 مم</option><option value="w58">58 مم</option></select></div></div>
-      <p class="mu" style="margin:12px 0 0"><b>صلاحيات الموظفين</b> (المدير عنده كل الصلاحيات)</p>
-      <div class="chk"><input type="checkbox" id="pm_cost"><label for="pm_cost" style="margin:0">يشوف التكلفة والأرباح</label></div>
-      <div class="chk"><input type="checkbox" id="pm_price"><label for="pm_price" style="margin:0">يعدّل سعر البيع في الفاتورة</label></div>
-      <div class="chk"><input type="checkbox" id="pm_ret"><label for="pm_ret" style="margin:0">يعمل مرتجعات</label></div>
-      <div class="chk"><input type="checkbox" id="pm_stock"><label for="pm_stock" style="margin:0">يضيف/يعدّل المنتجات والمشتريات والجرد</label></div>
-      <label for="pm_disc">أقصى خصم للموظف (٪ من الفاتورة)</label><input id="pm_disc" type="number" min="0" max="100">
-      <button class="btn pri" id="pmsave" style="width:100%;margin-top:10px">حفظ</button></section>
+      <button class="btn pri" id="pmsave" style="width:100%;margin-top:10px">حفظ بيانات المحل</button></section>
+    <section class="card" aria-labelledby="h-pp" data-views="set"><h2 id="h-pp">الصلاحيات العامة للموظفين</h2><p class="mu" style="margin-top:0">دي صلاحيات أي موظف ملوش دور. علّم على اللي مسموح بيه: <b>تنفيذ</b> = يعمل العملية، <b>تعديل</b> و<b>حذف</b> = يغيّر أو يلغي عملية اتسجلت (السبب إجباري، والفلوس بترجع مكانها، والحاجة بتروح سلة المحذوفات). التعديل والحذف للموظف على عمليات ورديته المفتوحة بس، إلا لو ادّيته «يعدّل ويحذف عمليات ورديات قديمة». المدير عنده كل الصلاحيات دايمًا.</p><div id="pmg"></div><label for="pm_disc">أقصى خصم للموظف (٪ من الفاتورة)</label><input id="pm_disc" type="number" min="0" max="100"><button class="btn pri" id="pmsave2" style="width:100%;margin-top:10px">حفظ الصلاحيات</button></section>
     <section class="card" aria-labelledby="h-bin" data-views="set"><h2 id="h-bin">سلة المحذوفات</h2><p class="mu" style="margin-top:0">المعاملات المحذوفة والمنتجات الموقوفة. الاسترجاع بيرجّع الأثر المحاسبي.</p><div id="binl"></div></section>
 
     <section class="card" aria-labelledby="h-pf" data-views="prod"><h2 id="h-pf"><span id="pft">إضافة منتج</span></h2>
@@ -419,7 +437,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:10px}
 
     <section class="card" aria-labelledby="h-pa" data-views="party"><h2 id="h-pa">إضافة عميل / مورد</h2>
       <div class="row3"><div><label for="ptn">الاسم</label><input id="ptn"></div><div><label for="ptph">الهاتف</label><input id="ptph" inputmode="tel" style="direction:ltr"></div><div><label for="ptk">النوع</label><select id="ptk"><option value="c">عميل</option><option value="s">مورد</option><option value="a">مندوب ماكينات</option></select></div></div>
-      <div class="row2"><div><label for="pto">رصيد سابق</label><input id="pto" type="number" min="0" value="0"></div><div><label for="ptd">اتجاه الرصيد</label><select id="ptd"><option value="1">عليه (مدين لنا)</option><option value="-1">له (احنا مدينين)</option></select></div></div>
+      <details id="ptod"><summary>رصيد سابق (اختياري)</summary><div class="row2"><div><label for="pto">رصيد سابق</label><input id="pto" type="number" min="0" value="0"></div><div><label for="ptd">اتجاه الرصيد</label><select id="ptd"><option value="1">عليه (مدين لنا)</option><option value="-1">له (احنا مدينين)</option></select></div></div></details>
       <button class="btn pri" id="ptadd" style="width:100%;margin-top:10px">إضافة</button></section>
     <section class="card" aria-labelledby="h-pl" data-views="party"><h2 id="h-pl">العملاء والموردين</h2>
       <div class="pg"><input id="ptq" placeholder="بحث بالاسم أو الهاتف" style="flex:1"><select id="ptf" style="width:auto"><option value="all">الكل</option><option value="c">عملاء</option><option value="s">موردين</option><option value="dr">عليهم رصيد</option><option value="a">مناديب</option><option value="cr">لهم رصيد</option></select><button class="btn xl" data-x="ptl" data-n="العملاء">تصدير إكسل</button></div><div id="ptl"></div></section>
@@ -695,7 +713,7 @@ $('fpgo').onclick=async function(){var u=S.users.filter(function(x){return x.id=
   if(!good){aud('محاولة استعادة فاشلة',u.name);save();return bad()}
   await mkpw(u,n);var rcode2=await mkRecovery(u);u.fails=0;u.lock=0;aud('استعادة كلمة المرور',u.name+how);save();['fpc','fpn','fpn2'].forEach(function(i){$(i).value=''});$('fpbox').hidden=true;$('loginbox').hidden=false;toast('تم تغيير كلمة المرور. سجّل دخولك');showRecovery(u.name,rcode2)};
 /* license / NM2 */
-var APPV='1.3.9',LIC=null,DEMO_RESET=false; /* كود 12345678 للنسخة الويب التجريبية فقط. بيتقفل في نسخة الديسكتوب (build) */
+var APPV='1.4.0',LIC=null,DEMO_RESET=false; /* كود 12345678 للنسخة الويب التجريبية فقط. بيتقفل في نسخة الديسكتوب (build) */
 var LIC_PUB='BOWEYxUImobTk68jtdTL7l9SUnbRr4CYRJ9h-MmpWUzFdlBGsF7ryfOQs3fcAmb3WpDlnMYSuJ5awr78X120lcg',CONTACT_PHONE='201067655215',TRIAL_DAYS=7,GRACE_DAYS=3,LIC_DEV=null,NOWF=function(){return new Date()};
 var PRO_FEATURES={sms:'تحليل رسائل SMS',rep:'التقارير'},PRO_ROUTES=['sms','rep'];
 function b64d(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -1616,10 +1634,347 @@ var _ent139=enter;enter=function(u){var r=_ent139.apply(this,arguments);smsBadge
 var _aud139=auditData;auditData=function(){var I=_aud139(),g={};S.tx.forEach(function(x){if(x.smsfp&&!x.del){if(g[x.smsfp])I.push('رسالة SMS واحدة متسجلة في عمليتين ('+g[x.smsfp]+' و '+x.id+')');else g[x.smsfp]=x.id}});
   (S.smsq||[]).forEach(function(m){if(!m.p||!(m.p.amt>0)||!m.fp)I.push('عملية SMS معلقة تالفة '+m.lid)});return I};
 /* ===== /modules 1.3.9 ===== */
+/* ===== modules 1.4.0: واجهة مبسطة، صلاحيات تفصيلية، تعديل وحذف موحّد بعكس الأثر، شرح «؟» ===== */
+/* ---- الصلاحيات التفصيلية: [مفتاح التنفيذ، الاسم، مفتاح التعديل، مفتاح الحذف/الإلغاء] ---- */
+var PG=[
+ ['التحويلات والمحافظ',[['tx','تحويل واستلام','tx_ed','tx_del'],['debt','تأجيل الدين وتسويته'],['sms','تسجيل رسالة SMS يدوي (لصق)'],['fund','تغذية وتحويل بين المحافظ',null,'fund_del'],['link','سحب + إيداع مربوط'],['co','عمولة بدون محفظة',null,'co_del'],['rec','مطابقة وتسوية أرصدة المحافظ']]],
+ ['الكاش والمصروفات',[['cash','إيداع / سحب كاش',null,'cash_del'],['exp','المصروفات','exp_ed','exp_del']]],
+ ['المبيعات والمخزون',[['pos','البيع (نقطة البيع)'],['price','تعديل سعر البيع في الفاتورة'],['ret','المرتجعات'],['stock','المنتجات والمشتريات والجرد']]],
+ ['العملاء والموردين',[['pt','إضافة عميل / مورد','pt_ed'],['vch','سندات القبض والدفع',null,'vch_del']]],
+ ['ماكينات الدفع',[['mo','عمليات الخدمة (فواتير / شحن)',null,'mo_del'],['mf','تغذية وسحب رصيد الماكينة'],['madj','تسوية رصيد الماكينة']]],
+ ['الأقساط والصيانة',[['inst','الأقساط (خطة وتحصيل)'],['fix','الصيانة (استلام وتسليم)',null,'fix_del']]],
+ ['الإدارة والرقابة',[['cost','يشوف التكلفة والأرباح'],['rep','يفتح التقارير'],['log','يشوف سجل الأحداث'],['old','يعدّل ويحذف عمليات ورديات قديمة']]]];
+var PL={},PKEYS=[];PG.forEach(function(g){g[1].forEach(function(r){PL[r[0]]=r[1];PKEYS.push(r[0]);if(r[2]){PL[r[2]]='تعديل '+r[1];PKEYS.push(r[2])}if(r[3]){PL[r[3]]='حذف / إلغاء '+r[1];PKEYS.push(r[3])}})});
+/* الافتراضي = اللي الموظف كان بيعمله قبل 1.4.0. أي تعديل أو حذف مقفول لحد ما المدير يديه */
+var PDEF={tx:1,debt:1,sms:1,fund:1,link:1,co:1,cash:1,exp:1,pos:1,pt:1,vch:1,mo:1,mf:1,madj:1,inst:1,fix:1,fix_del:1};
+function pval(p,k){p=p||{};if(k==='del')return pval(p,'tx_del')||pval(p,'co_del');if(p[k]!==undefined)return !!p[k];if((k==='tx_del'||k==='co_del')&&p.del!==undefined)return !!p.del;return !!PDEF[k]}
+can=function(k){return ADMIN()||pval(permOf(),k)};
+PK=PKEYS.map(function(k){return [k,PL[k]]});
+function noPerm(k){return 'محتاج صلاحية «'+(PL[k]||k)+'» من المدير'}
+function onShift(r){return !!(S.shift&&r&&r.sh&&r.sh===S.shift.id)}
+function canAct(r,k){if(ADMIN())return '';if(!can(k))return noPerm(k);if(!onShift(r)&&!can('old'))return 'العملية دي من وردية قديمة. التعديل والحذف فيها للمدير، أو لحد معاه صلاحية «'+PL.old+'»';return ''}
+function oldNote(r){return r&&!onShift(r)?'\n⚠ العملية دي من وردية قديمة أو مقفولة: التغيير هيأثر على الكاش والأرصدة دلوقتي، مش على جرد الوردية القديمة.':''}
+function pmGrid(pre,p){p=p||{};var c=function(k){return k?'<input type="checkbox" id="'+pre+k+'" aria-label="'+ea(PL[k])+'"'+(pval(p,k)?' checked':'')+'>':'<span class="mu">—</span>'};
+  return '<div class="sc"><table class="pmg"><thead><tr><th>العملية</th><th>تنفيذ</th><th>تعديل</th><th>حذف / إلغاء</th></tr></thead><tbody>'+PG.map(function(g){return '<tr class="pgh"><th colspan="4">'+g[0]+'</th></tr>'+g[1].map(function(r){return '<tr><td>'+r[1]+'</td><td>'+c(r[0])+'</td><td>'+c(r[2])+'</td><td>'+c(r[3])+'</td></tr>'}).join('')}).join('')+'</tbody></table></div><div class="pg"><button type="button" class="btn" data-pga="'+pre+'">تعليم الكل</button><button type="button" class="btn" data-pgn="'+pre+'">مسح الكل</button><button type="button" class="btn" data-pgd="'+pre+'">الافتراضي</button></div>'}
+function pmRead(pre){var o={};PKEYS.forEach(function(k){var e=$(pre+k);if(e)o[k]=e.checked});return o}
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.getAttribute)return;var pre=t.getAttribute('data-pga')||t.getAttribute('data-pgn')||t.getAttribute('data-pgd');if(!pre)return;var m=t.hasAttribute('data-pga')?1:t.hasAttribute('data-pgn')?0:-1;PKEYS.forEach(function(k){var x=$(pre+k);if(x)x.checked=m<0?!!PDEF[k]:!!m})});
+pmUi=function(){$('shn').value=S.shn||'';$('shp').value=S.shp||'';$('shf').value=S.shf||'';$('rw').value=S.rw||'w80';$('pmg').innerHTML=pmGrid('pm_',S.perm);$('pm_disc').value=(S.perm&&S.perm.disc)||0};
+$('pmsave').onclick=function(){if(!ADMIN())return toast('للمدير بس');S.shn=$('shn').value.trim();S.shp=$('shp').value.trim();S.shf=$('shf').value.trim();S.rw=$('rw').value;aud('تعديل بيانات المحل والفاتورة','');save();toast('اتحفظت بيانات المحل')};
+$('pmsave2').onclick=function(){if(!ADMIN())return toast('للمدير بس');var d=+$('pm_disc').value;if(!(d>=0&&d<=100))return toast('نسبة الخصم من 0 لـ 100');var p=pmRead('pm_');p.disc=d;
+  var ch=PKEYS.filter(function(k){return pval(S.perm,k)!==!!p[k]}).map(function(k){return (p[k]?'+ ':'− ')+PL[k]});S.perm=p;aud('تعديل الصلاحيات العامة',ch.join('، ')||'بدون تغيير');save();applyPerm();render();toast('اتحفظت الصلاحيات')};
+roForm=function(r){$('roid').value=r?r.id:'';$('ron').value=r?r.name:'';$('rodisc').value=r?(r.p.disc||0):0;$('rochk').innerHTML=pmGrid('ro_',r?r.p:null);$('rosave').textContent=r?'حفظ تعديل الدور':'إضافة الدور'};
+roV=function(){$('rol').innerHTML=tblh(['الدور','الصلاحيات','أقصى خصم','المستخدمين',''],ar38('roles').map(function(r){var n=PKEYS.filter(function(k){return pval(r.p,k)}).length;return [E(r.name),n+' من '+PKEYS.length,(r.p.disc||0)+'٪',S.users.filter(function(u){return u.rid==r.id&&u.role!=='admin'}).map(function(u){return E(u.name)}).join('، ')||'—','<button class="btn" data-roe="'+r.id+'">✏️ تعديل</button> <button class="btn rd" data-rod="'+r.id+'">🗑 حذف</button>']}))};
+/* إخفاء الشاشات اللي الموظف ملوش صلاحيتها */
+var NAVP={send:'tx',recv:'tx',fund:'fund',link:'link',com:'co',cashmv:'cash',exp:'exp',pos:'pos',pur:'stock',inst:'inst',fix:'fix',mach:['mo','mf'],rep:'rep',log:'log',recon:'rec'};
+function navOk(k){var p=NAVP[k];return !p||[].concat(p).some(function(x){return can(x)})}
+if($('n-rep'))$('n-rep').classList.remove('adm');delete ADMV.rep;
+applyPerm=function(){document.body.classList.toggle('nocost',!!me&&!can('cost'));document.body.classList.toggle('candel',!!me&&can('del'));Object.keys(NAVP).forEach(function(k){var b=$('n-'+k);if(b)b.hidden=!!me&&!navOk(k)});navApply()};
+/* أزرار التنفيذ: كل زرار بيتأكد من الصلاحية قبل ما يشتغل */
+var BTNP={go:function(){return !can('tx')?'tx':$('df').checked&&!can('debt')?'debt':''},sendsms:'sms',mdf:'debt',fgo:'fund',lkgo:'link',cogo:'co',cgo:'cash',eadd:'exp',psell:'pos',ptadd:'pt',mogo:'mo',mfgo:function(){var k=$('mfk').value==='adj'?'madj':'mf';return can(k)?'':k},iadd:'inst',fxadd:'fix',rcgo:'rec'};
+Object.keys(BTNP).forEach(function(id){var b=$(id),f=b&&b.onclick;if(!f)return;b.onclick=function(ev){var v=BTNP[id],k=typeof v==='function'?v():(can(v)?'':v);if(k)return toast(noPerm(k));return f.call(this,ev)}});
+function gateClick(id,map){var el=$(id),f=el&&el.onclick;if(!el)return;el.onclick=function(e){var t=e.target;if(t&&t.getAttribute)for(var a in map){var v=t.getAttribute(a);if(v!=null){var k=map[a](v,t);if(k)return toast(k)}}return f&&f.call(this,e)}}
+var cp=function(k){return function(){return can(k)?'':noPerm(k)}};
+gateClick('ptd2',{'data-vin':cp('vch'),'data-vout':cp('vch')});gateClick('agl',{'data-agp':cp('vch')});gateClick('il',{'data-ic':cp('inst')});
+gateClick('fxl',{'data-fs':cp('fix'),'data-fd':cp('fix'),'data-fc':function(v){var r=S.rp.filter(function(x){return x.id==v})[0];return canAct(r,'fix_del')}});
+gateClick('col',{'data-cod':function(v){var o=ar38('co').filter(function(c){return c.id==v})[0];return o?canAct(o,'co_del'):''}});
+var _coV140=coV;coV=function(){_coV140.apply(this,arguments);if(cur!=='com')return;[].forEach.call($('col').querySelectorAll('[data-cod]'),function(b){var o=ar38('co').filter(function(c){return c.id==b.getAttribute('data-cod')})[0];if(!o||canAct(o,'co_del'))b.remove();else b.textContent='🗑 حذف'})};
+/* ---- مساعدات التعديل والحذف ---- */
+function TX(id){return S.tx.filter(function(x){return x.id==id})[0]}
+function whyF(l){return '<label for="g_why">'+(l||'السبب')+' (إجباري)</label><input id="g_why" autocomplete="off">'}
+function ehPush(x,from,to,why){x.eh=(x.eh||[]).concat([{at:Date.now(),u:gd(),why:why,from:from,to:to}]).slice(-20)}
+var EHL={amt:'المبلغ',com:'العمولة',fee:'الرسوم',fc:'رسوم على العميل',phone:'الرقم',name:'الاسم',d:'البند'};
+function chg(a,b){return Object.keys(b).filter(function(k){return String(a[k])!==String(b[k])}).map(function(k){return (EHL[k]||k)+': '+(typeof a[k]==='number'?fmt(a[k]):(a[k]||'—'))+' ← '+(typeof b[k]==='number'?fmt(b[k]):(b[k]||'—'))}).join('، ')}
+function ehTbl(x){return x.eh&&x.eh.length?'<h3 class="sub">التعديلات السابقة</h3><div class="eh">'+tblh(['الوقت','الموظف','التغيير','السبب'],x.eh.slice().reverse().map(function(h){return [tm(h.at),E(h.u),E(chg(h.from,h.to)),E(h.why)]}))+'</div>':''}
+function binPush(k,r,why,d){ar38('bin').unshift({id:S.nid++,k:k,r:r,at:Date.now(),u:gd(),why:why,d:d||''});if(S.bin.length>500)S.bin.length=500}
+var BINK={exp:'مصروف',fm:'تغذية / تحويل محافظ',mo:'عملية ماكينة',wal:'محفظة'};
+function byTs(a,b){return b.ts-a.ts||b.id-a.id}
+function demoNo(x){if(x&&x.demo){toast('دي بيانات تجريبية. احذفها كلها من الإعدادات ← متقدم');return true}return false}
+/* أثر عكس عملية (أو طرفين مربوطين) على المحافظ والدرج قبل التنفيذ */
+function revErr(L,sg){var dw={},dc=0;L.forEach(function(x){dw[x.w]=(dw[x.w]||0)+sg*wd(x);if(!x.def||x.settled)dc+=sg*cd(x)});for(var w in dw){var o=W(w);if(!o)return 'المحفظة مش موجودة';if(o.bal+dw[w]<-0.004)return 'رصيد '+o.name+' مش كفاية لعكس العملية (محتاج '+fmt(-dw[w])+' ج)'}if(S.cash+dc<-0.004)return 'النقدية في الدرج مش كفاية لعكس العملية (محتاج '+fmt(-dc)+' ج)';return ''}
+/* ---- المعاملات: تعديل وحذف ---- */
+function txDel(id){var y=TX(id);if(!y||y.del)return;if(demoNo(y)||!chkw())return;var m=canAct(y,'tx_del');if(m)return toast(m);var L=lkLegs(y),er=revErr(L,-1);if(er)return toast(er);
+  ask((L.length>1?'دي عملية مربوطة (سحب + إيداع). الحذف هيرجّع أثر الطرفين على النقدية والمحافظ':'حذف المعاملة هيرجّع أثرها على النقدية والمحفظة')+'، وهتروح سلة المحذوفات وتقدر ترجّعها.'+oldNote(y),'سبب الحذف',function(why){if(y.del)return;var er=revErr(L,-1);if(er)return toast(er);
+    L.forEach(function(x){apply(x,-1);x.del=true;x.dl={at:Date.now(),u:gd(),why:why}});aud('حذف معاملة',L.map(function(x){return (x.t==='send'?'تحويل ':'استلام ')+fmt(x.amt)+' – '+W(x.w).name}).join(' + ')+' | السبب: '+why);render();toast('اتحذفت واتنقلت لسلة المحذوفات')})}
+function txEd(id){var x=TX(id);if(!x||x.del)return;if(demoNo(x))return;var m=canAct(x,'tx_ed');if(m)return toast(m);var sms=x.src==='SMS'||!!x.smsfp,lk=!!x.lk,lock=sms||lk,s=x.t==='send',dis=function(c){return c?' disabled':''};
+  gm('تعديل '+(s?'تحويل':'استلام')+' '+fmt(x.amt)+' ج – '+E(W(x.w).name),(lock?'<div class="al">'+(sms?'العملية جاية من رسالة SMS: المبلغ والرسوم مش بيتعدلوا لأن الرسالة هي الإثبات. لو المبلغ غلط احذف العملية.':'عملية مربوطة (سحب + إيداع): المبلغ والعمولة والرسوم بيتغيروا بالحذف وإعادة التسجيل.')+'</div>':'')+(x.def&&!x.settled?'<p class="mu">العملية مؤجلة (دين): التعديل بيغيّر قيمة الدين.</p>':'')+
+    '<div class="row2"><div><label for="g_ph">رقم العميل</label><input id="g_ph" inputmode="numeric" maxlength="11" value="'+ea(x.phone||'')+'"></div><div><label for="g_nm">اسم العميل</label><input id="g_nm" value="'+ea(x.name||'')+'"></div></div>'+
+    '<div class="row2"><div><label for="g_am">المبلغ (جنيه)</label><input id="g_am" type="number" min="0.01" step="0.01" value="'+x.amt+'"'+dis(lock)+'></div><div><label for="g_cm">العمولة (جنيه)</label><input id="g_cm" type="number" min="0" step="0.01" value="'+x.com+'"'+dis(lk)+'></div></div>'+
+    (s?'<div class="row2"><div><label for="g_fe">رسوم الشبكة (جنيه)</label><input id="g_fe" type="number" min="0" step="0.01" value="'+(x.fee||0)+'"'+dis(lock)+'></div><div><label for="g_fb">الرسوم على</label><select id="g_fb"'+dis(lock)+'><option value="s">المحل</option><option value="c"'+(x.fc?' selected':'')+'>العميل</option></select></div></div>':'')+
+    whyF('سبب التعديل')+(oldNote(x)?'<p class="al">'+E(oldNote(x))+'</p>':'')+ehTbl(x),function(){return txEdit(x,{phone:$('g_ph').value.trim(),name:$('g_nm').value.trim(),amt:r2(+$('g_am').value),com:r2(+$('g_cm').value||0),fee:s?r2(+$('g_fe').value||0):0,fb:s?$('g_fb').value:'s'},$('g_why').value.trim())},'حفظ التعديل')}
+function txEdit(x,c,why){var m=canAct(x,'tx_ed');if(m){toast(m);return false}if(!chkw())return false;var sms=x.src==='SMS'||!!x.smsfp,lk=!!x.lk,s=x.t==='send';
+  if(sms||lk){c.amt=x.amt;c.fee=x.fee||0;c.fb=x.fc?'c':'s'}if(lk)c.com=x.com;
+  if(c.phone&&!/^01[0125]\d{8}$/.test(c.phone)||(!c.phone&&!sms)){toast('رقم العميل لازم يكون 11 رقم ويبدأ بـ 01');return false}
+  if(!(c.amt>0)){toast('اكتب مبلغ صحيح');return false}if(!(c.com>=0)||!(c.fee>=0)){toast('العمولة والرسوم مينفعش تكون بالسالب');return false}
+  var to={phone:c.phone,name:c.name,amt:c.amt,com:c.com,fee:s?c.fee:(x.fee||0),fc:s&&c.fb==='c'?c.fee:0},o={phone:x.phone||'',name:x.name||'',amt:x.amt,com:x.com,fee:x.fee||0,fc:x.fc||0},tx=chg(o,to);
+  if(!tx){toast('مفيش تغيير');return false}if(!why){toast('اكتب سبب التعديل');return false}
+  var d=r2(c.amt-x.amt),n=Date.now();if(d>0){if(sameDay(x.ts,n)&&used(x.w,x.t,'d')+d>lim(x.w,x.t,'d')){toast('التعديل هيتخطى الحد اليومي للمحفظة (المتبقي '+fmt(limLeft(x.w,x.t,'d'))+' ج)');return false}if(sameMonth(x.ts,n)&&used(x.w,x.t,'m')+d>lim(x.w,x.t,'m')){toast('التعديل هيتخطى الحد الشهري للمحفظة (المتبقي '+fmt(limLeft(x.w,x.t,'m'))+' ج)');return false}}
+  apply(x,-1);Object.keys(to).forEach(function(k){x[k]=to[k]});apply(x,1);
+  if(W(x.w).bal<-0.004||S.cash<-0.004){var bad=W(x.w).bal<-0.004?'رصيد المحفظة مش كفاية':'النقدية في الدرج مش كفاية';apply(x,-1);Object.keys(o).forEach(function(k){x[k]=o[k]});apply(x,1);toast(bad+' للتعديل ده');return false}
+  if(x.bb!=null){x.ba=r2(x.bb+wd(x));if(x.sb!=null){x.sd=r2(x.sb-x.ba);if(Math.abs(x.sd)<=0.5)x.sd=0}}
+  ehPush(x,o,to,why);aud('تعديل معاملة',(s?'تحويل':'استلام')+' #'+x.id+' – '+W(x.w).name+': '+tx+' | السبب: '+why);render();toast('اتعدّلت المعاملة');return true}
+function txActs(){var l=$('list');if(!l)return;[].forEach.call(l.querySelectorAll('[data-d]'),function(b){var x=TX(b.getAttribute('data-d'));if(!x)return;var ac=b.parentNode,row=ac.parentNode;b.classList.remove('adm');b.textContent='🗑 حذف';
+    if(!x.demo&&!canAct(x,'tx_ed')){var e=document.createElement('button');e.className='btn';e.setAttribute('data-ed',x.id);e.textContent='✏️ تعديل';ac.insertBefore(e,b)}
+    if(x.demo||canAct(x,'tx_del'))b.remove();
+    if(x.eh&&x.eh.length&&row&&row.firstChild){var t=document.createElement('span');t.className='tag am';t.textContent='معدّلة';t.title=x.eh.map(function(h){return chg(h.from,h.to)+' ('+h.why+')'}).join('\n');var br=row.firstChild.querySelector('br');row.firstChild.insertBefore(t,br||null)}});
+  [].forEach.call(l.querySelectorAll('[data-s]'),function(b){if(!can('debt'))b.remove()})}
+var _lst140=$('list').onclick;$('list').onclick=function(e){var t=e.target,d=t.getAttribute('data-d'),ed=t.getAttribute('data-ed'),s=t.getAttribute('data-s');if(d)return txDel(d);if(ed)return txEd(ed);
+  if(s){var x=TX(s);if(!x||!x.def||x.settled||x.del)return;if(!can('debt'))return toast(noPerm('debt'));if(cd(x)<0&&S.cash+cd(x)<-0.004)return toast('النقدية في الدرج مش كفاية للتسوية')}return _lst140.call(this,e)};
+/* ---- المصروفات ---- */
+function EXP(id){return S.exp.filter(function(e){return e.id==id})[0]}
+renderE=function(){var L=S.exp.slice(0,10);$('elist').innerHTML=L.length?'<h3 class="sub">آخر المصروفات</h3>'+tblh(['الوقت','البند','المبلغ','الموظف',''],L.map(function(e){return [tm(e.ts),E(e.d)+(e.eh?' <span class="tag am">معدّل</span>':'')+(e.demo?' <span class="tag am">تجريبي</span>':''),e.amt,E(e.u||''),e.demo?'':(canAct(e,'exp_ed')?'':'<button class="btn" data-ee="'+e.id+'">✏️ تعديل</button> ')+(canAct(e,'exp_del')?'':'<button class="btn rd" data-e="'+e.id+'">🗑 حذف</button>')]})):'<div class="empty">مفيش مصروفات متسجلة.</div>'};
+function expDel(i){var x=EXP(i);if(!x||demoNo(x)||!chkw())return;var m=canAct(x,'exp_del');if(m)return toast(m);
+  ask('حذف المصروف «'+x.d+'» وإرجاع '+fmt(x.amt)+' ج للدرج. هيروح سلة المحذوفات وتقدر ترجّعه.'+oldNote(x),'سبب الحذف',function(why){var k=S.exp.indexOf(x);if(k<0)return;S.exp.splice(k,1);S.cash=r2(S.cash+x.amt);binPush('exp',x,why,x.d+' – '+fmt(x.amt));aud('حذف مصروف',x.d+' – '+fmt(x.amt)+' | السبب: '+why);render();toast('اتحذف المصروف واتنقل لسلة المحذوفات')})}
+function expEd(i){var x=EXP(i);if(!x||demoNo(x))return;var m=canAct(x,'exp_ed');if(m)return toast(m);
+  gm('تعديل مصروف','<div class="row2"><div><label for="g_ed">البند</label><input id="g_ed" value="'+ea(x.d)+'"></div><div><label for="g_ea">المبلغ (جنيه)</label><input id="g_ea" type="number" min="0.01" step="0.01" value="'+x.amt+'"></div></div>'+whyF('سبب التعديل')+(oldNote(x)?'<p class="al">'+E(oldNote(x))+'</p>':'')+ehTbl(x),function(){
+    if(canAct(x,'exp_ed')||!chkw())return false;var d=$('g_ed').value.trim(),a=r2(+$('g_ea').value),why=$('g_why').value.trim();if(!d||!(a>0)){toast('اكتب البند والمبلغ');return false}var o={d:x.d,amt:x.amt},to={d:d,amt:a},t=chg(o,to);if(!t){toast('مفيش تغيير');return false}if(!why){toast('اكتب سبب التعديل');return false}
+    var dl=r2(a-x.amt);if(dl>0&&S.cash<dl-0.004){toast('النقدية في الدرج مش كفاية');return false}x.d=d;x.amt=a;S.cash=r2(S.cash-dl);ehPush(x,o,to,why);aud('تعديل مصروف',t+' | السبب: '+why);render();toast('اتعدّل المصروف')},'حفظ التعديل')}
+$('elist').onclick=function(e){var t=e.target,i=t.getAttribute('data-e'),j=t.getAttribute('data-ee');if(i)return expDel(i);if(j)return expEd(j)};
+/* ---- إيداع / سحب كاش: الإلغاء = حركة عكسية بنفس المبلغ ---- */
+function cmName(m){return m.k==='in'?'إيداع':m.k==='out'?'سحب':m.k==='tov'?'نقل للخزنة':m.k==='fromv'?'سحب من الخزنة':CMK[m.k]||'تسوية'}
+cmv=function(){var L=S.cm.slice(0,12);$('cmlist').innerHTML=L.length?'<h3 class="sub">آخر حركات الكاش</h3>'+tblh(['الوقت','الحركة','المبلغ','السبب','الموظف',''],L.map(function(m){var ok=(m.k==='in'||m.k==='out')&&!m.cx&&!m.rv&&!m.demo;return [tm(m.ts),cmName(m)+(m.cx?' <span class="tag rd">اتلغت</span>':m.rv?' <span class="tag am">إلغاء</span>':''),Math.abs(m.d),E(m.why),E(m.u||''),ok&&!canAct(m,'cash_del')?'<button class="btn rd" data-cmx="'+m.id+'">↩️ إلغاء</button>':'']})):''};
+$('cmlist').onclick=function(e){var i=e.target.getAttribute('data-cmx');if(!i)return;var m=S.cm.filter(function(x){return x.id==i})[0];if(!m||m.cx||m.rv||(m.k!=='in'&&m.k!=='out')||demoNo(m)||!chkw())return;var er=canAct(m,'cash_del');if(er)return toast(er);
+  var need=function(){return m.d>0&&S.cash<m.d-0.004};if(need())return toast('النقدية في الدرج مش كفاية لإلغاء الإيداع');var nm=m.d>0?'الإيداع':'السحب';
+  ask('إلغاء '+nm+' '+fmt(Math.abs(m.d))+' ج («'+m.why+'»)؟ هتتسجل حركة عكسية بنفس المبلغ.'+oldNote(m),'سبب الإلغاء',function(why){if(m.cx)return;if(need())return toast('النقدية في الدرج مش كفاية');cashMv(m.d>0?'out':'in',-m.d,'إلغاء '+nm+': '+m.why+' | '+why,'CX'+m.id);S.cm[0].rv=m.id;m.cx=S.cm[0].id;aud('إلغاء حركة كاش',nm+' '+fmt(Math.abs(m.d))+' – '+m.why+' | السبب: '+why);render();toast('اتلغت الحركة')})};
+/* ---- تغذية / تحويل المحافظ: الإلغاء بيرجّع الأرصدة زي ما اتسجلت ويشيل العملية لسلة المحذوفات ---- */
+var FMK={in:'تغذية بالكاش',out:'سحب إلى الكاش',tr:'تحويل بين محافظ'};
+function fmApply(f,sg,dry){var w1=W(f.w1),w2=f.k==='tr'?W(f.w2):null;if(!w1||(f.k==='tr'&&!w2))return 'المحفظة مش موجودة';
+  var a=sg*(f.k==='in'?f.amt:-(f.amt+f.fee)),c=sg*(f.k==='in'?-(f.amt+f.fee):f.k==='out'?f.amt:0),b=sg*(f.k==='tr'?f.amt:0);
+  if(w1.bal+a<-0.004)return 'رصيد '+w1.name+' مش كفاية';if(w2&&w2.bal+b<-0.004)return 'رصيد '+w2.name+' مش كفاية';if(S.cash+c<-0.004)return 'النقدية في الدرج مش كفاية';if(dry)return '';
+  w1.bal=r2(w1.bal+a);if(w2)w2.bal=r2(w2.bal+b);S.cash=r2(S.cash+c);return ''}
+function fmWho(f){return ((W(f.w1)||{}).name||'')+(f.k==='tr'?' ← '+((W(f.w2)||{}).name||''):'')}
+function fmTxt(f){return FMK[f.k]+' '+fmt(f.amt)+' – '+fmWho(f)}
+var _fundv140=fundv;fundv=function(){_fundv140.apply(this,arguments);$('flist').innerHTML=S.fm.length?'<h3 class="sub">آخر العمليات</h3>'+tblh(['الوقت','العملية','المحفظة','المبلغ','رسوم','الموظف',''],S.fm.slice(0,10).map(function(f){return [tm(f.ts),FMK[f.k],E(fmWho(f)),f.amt,f.fee,E(f.u||''),f.demo||canAct(f,'fund_del')?'':'<button class="btn rd" data-fmx="'+f.id+'">↩️ إلغاء</button>']})):''};
+$('flist').onclick=function(e){var i=e.target.getAttribute('data-fmx');if(!i)return;var f=S.fm.filter(function(x){return x.id==i})[0];if(!f||demoNo(f)||!chkw())return;var er=canAct(f,'fund_del')||fmApply(f,-1,true);if(er)return toast(er);
+  ask('إلغاء «'+fmTxt(f)+'»؟ الأرصدة والكاش هيرجعوا زي ما كانوا والعملية هتروح سلة المحذوفات.'+oldNote(f),'سبب الإلغاء',function(why){var k=S.fm.indexOf(f);if(k<0)return;var er=fmApply(f,-1);if(er)return toast(er);S.fm.splice(k,1);binPush('fm',f,why,fmTxt(f));aud('إلغاء تغذية/تحويل محافظ',fmTxt(f)+' | السبب: '+why);render();toast('اتلغت العملية')})};
+/* ---- سندات القبض والدفع: الإلغاء بحركة عكسية على نفس الدرج/المحفظة وحساب الطرف ---- */
+function vcChk(v){if(v.k==='in'){if(v.m==='cash'&&S.cash<v.amt-0.004)return 'النقدية في الدرج مش كفاية لعكس السند';if(v.m!=='cash'&&(!W(v.w)||W(v.w).bal<v.amt-0.004))return 'رصيد المحفظة مش كفاية لعكس السند'}else if(v.m!=='cash'&&!W(v.w))return 'المحفظة مش موجودة';return ''}
+function vcCancel(id){var v=S.vc.filter(function(x){return x.id==id})[0];if(!v||v.cx)return;if(v.ins)return toast('ده سند تحصيل قسط ومش بيتلغي من هنا');if(!chkw())return;var er=canAct(v,'vch_del')||vcChk(v);if(er)return toast(er);var nm=ptName(v.p),sg=v.k==='in'?-1:1;
+  ask('إلغاء سند '+(v.k==='in'?'القبض':'الدفع')+' #'+v.no+' ('+fmt(v.amt)+' ج)'+(nm?' – '+nm:'')+'؟ هيرجّع أثره على '+(v.m==='cash'?'الدرج':'المحفظة')+' وعلى حساب '+(nm||'الطرف')+'.'+oldNote(v),'سبب الإلغاء',function(why){if(v.cx)return;var er=vcChk(v);if(er)return toast(er);var t='إلغاء سند #'+v.no+(nm?' – '+nm:'')+' | '+why;
+    if(v.m==='cash')cashMv('vch',sg*v.amt,t,'V'+v.no);else walMv(v.w,sg*v.amt,t,'V'+v.no);plAdd(v.p,-sg*v.amt,'إلغاء سند #'+v.no,'V'+v.no);v.cx={at:Date.now(),u:gd(),why:why};aud('إلغاء سند',(v.k==='in'?'قبض':'دفع')+' #'+v.no+' – '+nm+' – '+fmt(v.amt)+' | السبب: '+why);render();toast('اتلغى السند')})}
+function ptEd(id){var p=S.pt.filter(function(x){return x.id==id})[0];if(!p)return;if(!can('pt_ed'))return toast(noPerm('pt_ed'));
+  gm('تعديل بيانات '+E(p.name),'<div class="row2"><div><label for="g_pn">الاسم</label><input id="g_pn" value="'+ea(p.name)+'"></div><div><label for="g_pp">الهاتف</label><input id="g_pp" inputmode="tel" style="direction:ltr" value="'+ea(p.phone||'')+'"></div></div>'+(p.k==='a'?'<div class="row2"><div><label for="g_pd">مهلة السداد (يوم)</label><input id="g_pd" type="number" min="0" value="'+(p.days||0)+'"></div><div><label for="g_pf">عمولته الافتراضية ٪</label><input id="g_pf" type="number" min="0" max="100" step="0.01" value="'+(p.fp||0)+'"></div></div>':'')+'<p class="mu">الرصيد مش بيتعدل من هنا. لو فيه فرق اعمل سند قبض أو دفع.</p>',function(){
+    var n=$('g_pn').value.trim(),ph=$('g_pp').value.trim();if(!n){toast('اكتب الاسم');return false}if(ph&&!/^[0-9+ ]{7,15}$/.test(ph)){toast('رقم الهاتف غير صالح');return false}if(S.pt.some(function(q){return q!==p&&!q.off&&q.k===p.k&&q.name===n&&(q.phone||'')===ph})){toast('فيه حساب تاني بنفس الاسم والرقم');return false}
+    var o={name:p.name,phone:p.phone||''};if(p.k==='a'){var d=+$('g_pd').value,f=+$('g_pf').value||0;if(!(d>=0)||f<0||f>100){toast('قيم غير صالحة');return false}p.days=d;p.fp=f}p.name=n;p.phone=ph;aud('تعديل عميل/مورد',chg(o,{name:n,phone:ph})||p.name);render();toast('اتحفظت البيانات')},'حفظ')}
+var _ptSt140=ptStmt;ptStmt=function(p){_ptSt140(p);var b=$('ptd2');if(can('pt_ed'))b.insertAdjacentHTML('afterbegin','<div class="pg"><button class="btn" data-pte="'+p.id+'">✏️ تعديل البيانات</button></div>');
+  var V=S.vc.filter(function(v){return v.p==p.id}).slice(0,30);if(V.length)b.insertAdjacentHTML('beforeend','<h3 class="sub">السندات</h3>'+tblh(['#','الوقت','النوع','المبلغ','الدفع','الموظف',''],V.map(function(v){return ['#'+v.no,tm(v.ts),v.k==='in'?'قبض':'دفع',v.amt,v.m==='cash'?'كاش':E((W(v.w)||{}).name||'محفظة'),E(v.u||''),v.cx?'<span class="tag rd">ملغي</span>':v.ins?'<span class="mu">قسط</span>':canAct(v,'vch_del')?'':'<button class="btn rd" data-vcx="'+v.id+'">↩️ إلغاء</button>']})))};
+var _ptd140=$('ptd2').onclick;$('ptd2').onclick=function(e){var g=function(a){return e.target.getAttribute(a)};if(g('data-pte'))return ptEd(g('data-pte'));if(g('data-vcx'))return vcCancel(g('data-vcx'));return _ptd140.call(this,e)};
+/* ---- عمليات الماكينات: الإلغاء بيرجّع رصيد الماكينة والدرج/المحفظة ويشيل الربح ---- */
+function moApply(o,sg,dry){var m=M(o.m);if(!m)return 'الماكينة مش موجودة';var got=r2(o.a+o.fee),dm=r2(o.a-o.pc),ref='M'+o.id;
+  if(sg<0){if(o.pay==='cash'&&S.cash<got-0.004)return 'النقدية في الدرج مش كفاية لعكس العملية';if(o.pay!=='cash'&&(!W(o.w)||W(o.w).bal<got-0.004))return 'رصيد المحفظة مش كفاية لعكس العملية'}
+  else{if(m.bal<dm-0.004)return 'رصيد الماكينة مش كفاية';if(o.pay!=='cash'&&!W(o.w))return 'المحفظة مش موجودة'}if(dry)return '';
+  var why=(sg<0?'إلغاء':'استرجاع')+' عملية ماكينة #'+o.no+' – '+m.name+': '+o.n;if(o.pay==='cash')cashMv('mach',sg*got,why,ref);else walMv(o.w,sg*got,why,ref);mfAdd(m,-sg*dm,'op',why,ref);return ''}
+function moTxt(o){return '#'+o.no+' '+o.n+' '+fmt(o.a)+' – '+((M(o.m)||{}).name||'')}
+var _machv140=machv;machv=function(){_machv140.apply(this,arguments);if(cur!=='mach')return;var pr=S.mo.reduce(function(a,o){return a+o.fee+o.pc},0);
+  $('mol').innerHTML='<p class="mu">إجمالي أرباح الماكينات: <b>'+fmt(pr)+'</b> ج</p>'+tblh(['#','الوقت','الماكينة','الخدمة','المبلغ','الرسوم','عمولة الشركة','رقم العملية',''],S.mo.slice(0,40).map(function(o){return [o.no,tm(o.ts),E((M(o.m)||{}).name||''),E(o.n),o.a,o.fee,o.pc,E(o.ref),canAct(o,'mo_del')?'':'<button class="btn rd" data-mox="'+o.id+'">↩️ إلغاء</button>']}));
+  if(ADMIN())$('msl').innerHTML=tblh(['الخدمة','رسوم العميل','عمولتك من الشركة',''],S.ms.map(function(s){return [E(s.name),s.fp>0?s.fp+'٪':fmt(s.f)+' ج',s.c+'٪','<button class="btn" data-mse="'+s.id+'">✏️ تعديل</button> <button class="btn rd" data-md="'+s.id+'">🗑 حذف</button>']}))};
+$('mol').onclick=function(e){var i=e.target.getAttribute('data-mox');if(!i)return;var o=S.mo.filter(function(x){return x.id==i})[0];if(!o||!chkw())return;var er=canAct(o,'mo_del')||moApply(o,-1,true);if(er)return toast(er);
+  ask('إلغاء عملية الماكينة '+moTxt(o)+'؟ هيرجع '+fmt(r2(o.a-o.pc))+' ج لرصيد الماكينة ويتخصم '+fmt(r2(o.a+o.fee))+' ج من '+(o.pay==='cash'?'الدرج':'المحفظة')+'، والعملية هتروح سلة المحذوفات.'+oldNote(o),'سبب الإلغاء',function(why){var k=S.mo.indexOf(o);if(k<0)return;var er=moApply(o,-1);if(er)return toast(er);S.mo.splice(k,1);binPush('mo',o,why,moTxt(o));aud('إلغاء عملية ماكينة',moTxt(o)+' | السبب: '+why);render();toast('اتلغت العملية')})};
+var _msl140=$('msl').onclick;$('msl').onclick=function(e){var i=e.target.getAttribute('data-mse');if(!i)return _msl140.call(this,e);if(!ADMIN())return toast('للمدير بس');var s=S.ms.filter(function(x){return x.id==i})[0];if(!s)return;
+  gm('تعديل خدمة','<label for="g_sn">اسم الخدمة</label><input id="g_sn" value="'+ea(s.name)+'"><div class="row3"><div><label for="g_sf">رسوم العميل (ثابت)</label><input id="g_sf" type="number" min="0" step="0.01" value="'+(s.f||0)+'"></div><div><label for="g_sp">أو نسبة ٪</label><input id="g_sp" type="number" min="0" max="100" step="0.01" value="'+(s.fp||0)+'"></div><div><label for="g_sc">عمولتك من الشركة ٪</label><input id="g_sc" type="number" min="0" max="100" step="0.01" value="'+(s.c||0)+'"></div></div><p class="mu">التعديل بيأثر على العمليات الجاية بس.</p>',function(){
+    var n=$('g_sn').value.trim(),f=+$('g_sf').value||0,fp=+$('g_sp').value||0,c=+$('g_sc').value||0;if(!n){toast('اكتب اسم الخدمة');return false}if(f<0||fp<0||c<0||fp>100||c>100){toast('قيم غير صالحة');return false}s.name=n;s.f=f;s.fp=fp;s.c=c;aud('تعديل خدمة ماكينة',n);render();toast('اتحفظت')},'حفظ')};
+/* ---- المحافظ: تعديل البيانات والحدود، والحذف للمحفظة اللي ملهاش أي حركة بس ---- */
+function wRefs(id){return S.tx.filter(function(x){return x.w==id}).length+S.fm.filter(function(f){return f.w1==id||f.w2==id}).length+(S.wm||[]).filter(function(m){return m.w==id}).length+(S.rc||[]).filter(function(r){return r.w==id}).length+S.vc.filter(function(v){return v.w==id}).length+S.mo.filter(function(o){return o.w==id}).length+(S.smsq||[]).filter(function(m){return m.w==id}).length}
+var _walv140=walv;walv=function(){_walv140.apply(this,arguments);if(!ADMIN())return;var rows=$('wlist').querySelectorAll('.ex');S.wallets.forEach(function(w,i){var r=rows[i];if(!r||w.demo)return;r.insertAdjacentHTML('beforeend','<div class="pg" style="margin:8px 0 0"><button class="btn" data-we="'+w.id+'">✏️ تعديل</button><button class="btn rd" data-wx="'+w.id+'">🗑 حذف</button></div>')})};
+$('wlist').onclick=function(e){var we=e.target.getAttribute('data-we'),wx=e.target.getAttribute('data-wx');if(!we&&!wx)return;if(!ADMIN())return toast('للمدير بس');var w=W(we||wx);if(!w||demoNo(w))return;
+  if(wx){var n=wRefs(w.id);if(n)return toast('المحفظة دي عليها '+n+' حركة، فمينفعش تتحذف عشان الحسابات متبوظش. لو مش هتستخدمها سيبها.');
+    return ask('حذف المحفظة «'+w.name+'»؟'+(Math.abs(w.bal)>0.004?' رصيدها '+fmt(w.bal)+' ج هيتشال من رأس المال.':'')+' هتروح سلة المحذوفات وتقدر ترجّعها.','سبب الحذف',function(why){var k=S.wallets.indexOf(w);if(k<0||wRefs(w.id))return;S.wallets.splice(k,1);binPush('wal',w,why,w.name+' – '+w.phone);aud('حذف محفظة',w.name+' – '+w.phone+' | السبب: '+why);fillW();render();toast('اتحذفت المحفظة')})}
+  var L=w.lim||{sd:lim(w.id,'send','d'),rd:lim(w.id,'recv','d'),sm:lim(w.id,'send','m'),rm:lim(w.id,'recv','m')};
+  gm('تعديل محفظة: '+E(w.name),'<div class="row2"><div><label for="g_wn">الاسم</label><input id="g_wn" value="'+ea(w.name)+'"></div><div><label for="g_wp">الرقم أو العنوان</label><input id="g_wp" maxlength="40" value="'+ea(w.phone)+'"></div></div><p class="mu" style="margin:10px 0 0"><b>حدود المحفظة</b> (جنيه)</p><div class="row2"><div><label for="g_l1">تحويل يومي</label><input id="g_l1" type="number" min="1" value="'+L.sd+'"></div><div><label for="g_l2">استلام يومي</label><input id="g_l2" type="number" min="1" value="'+L.rd+'"></div></div><div class="row2"><div><label for="g_l3">تحويل شهري</label><input id="g_l3" type="number" min="1" value="'+L.sm+'"></div><div><label for="g_l4">استلام شهري</label><input id="g_l4" type="number" min="1" value="'+L.rm+'"></div></div><p class="mu">الرصيد مش بيتعدل من هنا. لو مختلف عن الموبايل استخدم «مطابقة الأرصدة».</p>',function(){
+    var n=$('g_wn').value.trim(),q=$('g_wp').value.trim(),l=[+$('g_l1').value,+$('g_l2').value,+$('g_l3').value,+$('g_l4').value];if(!n){toast('اكتب اسم المحفظة');return false}
+    if(w.type==='ip'){if(!q){toast('اكتب رقم أو عنوان إنستا باي');return false}}else if(!/^01[0125]\d{8}$/.test(q)){toast('اكتب رقم محفظة من 11 رقم يبدأ بـ 01');return false}
+    if(S.wallets.some(function(x){return x!==w&&x.phone===q&&x.type===w.type})){toast('المحفظة دي مسجلة قبل كده');return false}if(l.some(function(x){return !(x>0)})){toast('اكتب حدود المحفظة الأربعة');return false}
+    var o={name:w.name,phone:w.phone};w.name=n;w.phone=q;w.lim={sd:l[0],rd:l[1],sm:l[2],rm:l[3]};aud('تعديل محفظة',(chg(o,{name:n,phone:q})||n)+' · الحدود: '+l.map(fmt).join(' / '));fillW();render();toast('اتحفظت المحفظة')},'حفظ')};
+/* ---- المستخدمين: تعديل الاسم والصلاحية ---- */
+var _setv140=setv;setv=function(){_setv140.apply(this,arguments);if(!ADMIN())return;[].forEach.call($('ulist').querySelectorAll('[data-pin]'),function(b){var n=document.createElement('button');n.className='btn';n.setAttribute('data-ued',b.getAttribute('data-pin'));n.textContent='✏️ تعديل';var f=b.parentNode.firstChild;b.parentNode.insertBefore(n,f)});scrUi();stabApply();helpScan()};
+var _ul140=$('ulist').onclick;$('ulist').onclick=function(e){var i=e.target.getAttribute('data-ued');if(!i)return _ul140.call(this,e);if(!ADMIN())return;var u=S.users.filter(function(x){return x.id==i})[0];if(!u)return;
+  gm('تعديل المستخدم '+E(u.name),'<label for="g_un">الاسم</label><input id="g_un" value="'+ea(u.name)+'"><label for="g_ur">الصلاحية</label><select id="g_ur"><option value="staff">موظف</option><option value="admin"'+(u.role==='admin'?' selected':'')+'>مدير</option></select><p class="mu">العمليات القديمة هتفضل باسمه القديم في السجل. الدور المخصص بيتغير من زرار «الدور».</p>',function(){
+    var n=$('g_un').value.trim(),r=$('g_ur').value;if(!n){toast('اكتب الاسم');return false}if(S.users.some(function(x){return x!==u&&x.name===n})){toast('الاسم ده موجود');return false}
+    if(u.role==='admin'&&r!=='admin'){if(u.id===me.id){toast('مينفعش تشيل صلاحية المدير من نفسك');return false}if(S.users.filter(function(x){return x.on&&x.role==='admin'&&x!==u}).length<1){toast('لازم يفضل مدير واحد على الأقل');return false}}
+    var o=u.name+' ('+(u.role==='admin'?'مدير':'موظف')+')';u.name=n;u.role=r;aud('تعديل مستخدم',o+' ← '+n+' ('+(r==='admin'?'مدير':'موظف')+')');if(u.id===me.id)enter(me);fillU();setv();toast('اتحفظ المستخدم')},'حفظ')};
+/* ---- سلة المحذوفات ---- */
+binUi=function(){var tx=S.tx.filter(function(x){return x.del}).slice(0,40),bn=ar38('bin').slice(0,80),pr=S.pr.filter(function(p){return p.off}),who=function(a,u){return a?tm(a)+' – '+E(u||''):'—'};
+  $('binl').innerHTML=tblh(['النوع','البيان','المبلغ','اتحذف','السبب',''],tx.map(function(x){return ['معاملة',(x.t==='send'?'تحويل ':'استلام ')+E((W(x.w)||{}).name)+' '+E(x.phone)+(x.lk?' (مربوطة)':''),x.amt,x.dl?who(x.dl.at,x.dl.u):'—',x.dl?E(x.dl.why):'—','<button class="btn" data-bt="'+x.id+'">↩️ استرجاع</button>']}).concat(bn.map(function(b){return [BINK[b.k]||b.k,E(b.d),b.r.amt!=null?b.r.amt:b.r.a!=null?b.r.a:b.r.bal!=null?b.r.bal:'',who(b.at,b.u),E(b.why),'<button class="btn" data-bb="'+b.id+'">↩️ استرجاع</button>']}),pr.map(function(p){return ['منتج',E(p.name),p.price,'—','—','<button class="btn" data-bp="'+p.id+'">↩️ استرجاع</button>']})))};
+function binRes(id){if(!chkw())return;var b=ar38('bin').filter(function(x){return x.id==id})[0];if(!b)return;var r=b.r,er='';
+  if(b.k==='exp'){if(S.cash<r.amt-0.004)er='النقدية في الدرج مش كفاية';else{S.exp.push(r);S.exp.sort(byTs);S.cash=r2(S.cash-r.amt)}}
+  else if(b.k==='fm'){er=fmApply(r,1);if(!er){S.fm.push(r);S.fm.sort(byTs)}}
+  else if(b.k==='mo'){er=moApply(r,1);if(!er){S.mo.push(r);S.mo.sort(byTs)}}
+  else if(b.k==='wal'){if(S.wallets.some(function(w){return w.id==r.id||(w.phone===r.phone&&w.type===r.type)}))er='فيه محفظة بنفس الرقم';else{S.wallets.push(r);fillW()}}
+  else er='مش معروف';if(er)return toast(er);S.bin.splice(S.bin.indexOf(b),1);aud('استرجاع من سلة المحذوفات',(BINK[b.k]||b.k)+': '+b.d);render();binUi();toast('تم الاسترجاع')}
+var _bin140=$('binl').onclick;$('binl').onclick=function(e){var i=e.target.getAttribute('data-bb');if(i)return binRes(i);return _bin140.call(this,e)};
+/* ---- القائمة الجانبية: الأساسي + «المزيد» ---- */
+var NAVALL=['dash','send','recv','tx','debts','sms','fund','link','com','recon','cashmv','exp','pos','prod','pur','party','inst','fix','mach','wal','rep','log','set'];
+var NAVDEF=['dash','send','recv','tx','debts','fund','exp','pos','prod','party','wal','rep','set'];
+var NAVUSE={sms:function(){return (S.sms||[]).length||(S.smsq||[]).length},link:function(){return S.tx.some(function(x){return x.lk})},com:function(){return (S.co||[]).length},recon:function(){return (S.rc||[]).length},cashmv:function(){return S.cm.some(function(m){return (m.k==='in'||m.k==='out')&&m.sh&&!/بداية الوردية/.test(m.why||'')})},pur:function(){return S.pu.length},inst:function(){return S.ins.length},fix:function(){return S.rp.length},mach:function(){return S.mc.length}};
+function navPins(){if(S.ui&&S.ui.nav)return S.ui.nav;return NAVDEF.concat(Object.keys(NAVUSE).filter(function(k){try{return !!NAVUSE[k]()}catch(e){return false}}))}
+var navAll=false;
+function navName(k){var b=$('n-'+k);return b?[].filter.call(b.childNodes,function(n){return n.nodeType===3}).map(function(n){return n.textContent}).join('').trim():k}
+function vis(b){return !b.hidden&&!(b.classList.contains('adm')&&!ADMIN())}
+function navApply(){if(!S||!S.ui||!$('n-more'))return;var P=navPins(),n=0;NAVALL.forEach(function(k){var b=$('n-'+k);if(!b)return;var h=P.indexOf(k)<0&&k!==cur;b.classList.toggle('nmore',h);if(h&&vis(b))n++});
+  $('nav').classList.toggle('all',navAll);$('n-more').hidden=!n;$('n-mt').textContent=navAll?'إخفاء الشاشات الإضافية':'المزيد ('+n+')';$('n-more').setAttribute('aria-expanded',String(navAll));
+  [].forEach.call(document.querySelectorAll('#nav .ng'),function(h){var v=false,s=h.nextElementSibling;while(s&&!s.classList.contains('ng')){if(s.tagName==='BUTTON'&&s.id!=='n-more'&&vis(s)&&(navAll||!s.classList.contains('nmore')))v=true;s=s.nextElementSibling}h.classList.toggle('nghide',!v)})}
+var _navc140=$('nav').onclick;$('nav').onclick=function(e){var b=e.target.closest('button');if(b&&b.id==='n-more'){navAll=!navAll;navApply();return}return _navc140.call(this,e)};
+function scrUi(){if(!$('scrl'))return;var P=navPins();$('scrl').innerHTML=NAVALL.filter(function(k){return k!=='dash'&&k!=='set'}).map(function(k){return '<div class="chk"><input type="checkbox" id="scr_'+k+'"'+(P.indexOf(k)>=0?' checked':'')+'><label for="scr_'+k+'" style="margin:0">'+E(navName(k))+'</label></div>'}).join('');$('uihelp').checked=S.ui.help!==false;$('scrmode').textContent=S.ui.nav?'(القائمة متخصصة)':'(تلقائي: الشاشات الأساسية + أي شاشة بتستخدمها)'}
+$('scrsave').onclick=function(){if(!ADMIN())return toast('للمدير بس');S.ui.nav=['dash'].concat(NAVALL.filter(function(k){var c=$('scr_'+k);return c&&c.checked}),['set']);S.ui.help=$('uihelp').checked;document.body.classList.toggle('nohelp',!S.ui.help);aud('تعديل شكل القائمة',S.ui.nav.map(navName).join('، '));save();navApply();scrUi();toast('اتحفظ')};
+$('scrauto').onclick=function(){if(!ADMIN())return toast('للمدير بس');delete S.ui.nav;S.ui.help=true;document.body.classList.remove('nohelp');aud('تعديل شكل القائمة','رجوع للافتراضي');save();navApply();scrUi();toast('رجعت القائمة للافتراضي')};
+/* ---- تبويبات الإعدادات ---- */
+var STABS=[['gen','عام',['h-pm','h-scr','h-bk','h-lc','h-up'],'بيانات المحل والفاتورة، شكل القائمة، النسخ الاحتياطي، الاشتراك والتحديثات.'],['users','المستخدمين والصلاحيات',['h-us','h-pp','h-ro'],'المستخدمين، وجدول الصلاحيات العامة، والأدوار (صلاحيات تفصيلية لكل نوع موظف).'],['money','العمولة والرسوم',['h-cm','h-ct','h-fe'],'إزاي البرنامج بيحسب العمولة ورسوم الشبكة.'],['bin','سلة المحذوفات',['h-bin'],'كل اللي اتحذف أو اتلغى، وتقدر ترجّعه.'],['adv','متقدم',['h-th','h-sl','h-dm','h-dt'],'التنبيهات، ربط تطبيق SMS، فحص سلامة البيانات، والبيانات التجريبية وإعادة الضبط.']];
+var stab='gen';
+(function(){var o=1,m={};STABS.forEach(function(t){t[2].forEach(function(h){m[h]=[t[0],o++]})});[].forEach.call(document.querySelectorAll('[data-views~="set"]'),function(s){if(s.getAttribute('data-st')==='*'){s.style.order=0;return}var x=m[s.getAttribute('aria-labelledby')]||['adv',90];s.setAttribute('data-st',x[0]);s.style.order=x[1]});
+  $('stb').innerHTML=STABS.map(function(t){return '<button type="button" data-st="'+t[0]+'" aria-pressed="false">'+t[1]+'</button>'}).join('')})();
+function stabApply(){if(cur!=='set')return;[].forEach.call(document.querySelectorAll('[data-views~="set"]'),function(s){var t=s.getAttribute('data-st');if(t&&t!=='*')s.hidden=t!==stab});[].forEach.call($('stb').children,function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-st')===stab))});$('stbh').textContent=STABS.filter(function(t){return t[0]===stab})[0][3]}
+$('stb').onclick=function(e){var b=e.target.closest('[data-st]');if(!b)return;stab=b.getAttribute('data-st');stabApply();if(stab==='bin')binUi();helpScan();window.scrollTo(0,0)};
+/* ---- ملخص رسوم الشبكة في شاشة التحويل ---- */
+function fsum(){var s=$('fsum');if(!s)return;s.textContent='رسوم الشبكة: '+fmt(+$('fe').value||0)+' ج · '+($('fby').value==='c'?'على العميل':'على المحل')+($('fnet').value==='oth'?' · شبكة أخرى':'')+' (اضغط للتعديل)'}
+['fe','fby','fnet','am','wal'].forEach(function(i){$(i).addEventListener('input',fsum);$(i).addEventListener('change',fsum)});
+var _feA140=feAuto;feAuto=function(){_feA140.apply(this,arguments);fsum()};
+/* ---- تنبيهات ورقابة ---- */
+var EDRX=/^(حذف معاملة|حذف مصروف|حذف عمولة|تعديل معاملة|تعديل مصروف|إلغاء حركة كاش|إلغاء تغذية|إلغاء سند|إلغاء عملية ماكينة)/;
+var _xa140=extraAlerts;extraAlerts=function(L){_xa140(L);if(!ADMIN())return;var n=Date.now(),c={};(S.log||[]).some(function(x){if(x.ts<n-864e5)return true;if(sameDay(x.ts,n)&&EDRX.test(x.a))c[x.u]=(c[x.u]||0)+1;return false});var k=Object.keys(c);if(k.length)L.push('النهارده فيه حذف/تعديل/إلغاء: '+k.map(function(u){return E(u)+' ('+c[u]+')'}).join('، ')+' — راجعها من سجل الأحداث')};
+var _fr140=fraudList;fraudList=function(a,b){var o=_fr140(a,b),c={};(S.log||[]).forEach(function(x){if(x.ts>=a&&x.ts<=b&&EDRX.test(x.a)&&!/^حذف/.test(x.a))c[x.u]=(c[x.u]||0)+1});Object.keys(c).forEach(function(u){if(c[u]>=3)o.push(u+' عدّل أو لغى '+c[u]+' عملية')});return o};
+/* ---- فحص السلامة: الإلغاءات لازم تكون مقفولة صح ---- */
+var _aud140=auditData;auditData=function(){var I=_aud140(),sm={},pl={},mf={},add=function(o,k,d){o[k]=r2((o[k]||0)+d)};
+  S.cm.forEach(function(m){if(m.ref)add(sm,m.ref,m.d)});(S.wm||[]).forEach(function(m){if(m.ref)add(sm,m.ref,m.d)});S.pl.forEach(function(l){if(l.ref)add(pl,l.ref,l.d)});S.mf.forEach(function(m){if(m.ref)add(mf,m.ref,m.d)});
+  S.vc.forEach(function(v){var r='V'+v.no,e=v.cx?0:(v.k==='in'?1:-1)*v.amt;if(Math.abs((sm[r]||0)-e)>.01||Math.abs((pl[r]||0)+e)>.01)I.push('سند #'+v.no+(v.cx?' (ملغي)':'')+': حركاته مش متطابقة مع قيمته')});
+  S.mo.forEach(function(o){var r='M'+o.id;if(Math.abs((sm[r]||0)-r2(o.a+o.fee))>.01||Math.abs((mf[r]||0)+r2(o.a-o.pc))>.01)I.push('عملية ماكينة #'+o.no+': حركاتها مش متطابقة')});
+  (S.bin||[]).forEach(function(b){if(b.k==='mo'){var r='M'+b.r.id;if(Math.abs(sm[r]||0)>.01||Math.abs(mf[r]||0)>.01)I.push('عملية ماكينة ملغية #'+b.r.no+': الإلغاء مش مكتمل')}});
+  var cm={};S.cm.forEach(function(m){cm[m.id]=m});S.cm.forEach(function(m){if(m.cx){var r=cm[m.cx];if(!r||r.rv!==m.id||Math.abs(r.d+m.d)>.01)I.push('حركة كاش ملغية '+m.id+' من غير حركة عكسية مطابقة')}});return I};
+/* ---- علامة «؟» للشرح ---- */
+var HELP={};
+function helpScan(root){if(typeof S==='undefined'||!S)return;var add=function(el,k){if(!el||(el.lastElementChild&&el.lastElementChild.className==='hq'))return;var b=document.createElement('button');b.type='button';b.className='hq';b.textContent='؟';b.setAttribute('data-help',k);b.setAttribute('aria-label','شرح');b.setAttribute('aria-expanded','false');el.appendChild(b)};
+  [].forEach.call((root||document).querySelectorAll('label[for]'),function(l){var k=l.htmlFor;if(HELP[k])add(l,k)});if(!root)Object.keys(HELP).forEach(function(k){if(k.slice(0,2)==='h-'){var h=document.getElementById(k);if(h&&h.tagName==='H2')add(h,k)}})}
+var hlpPin=null,hlp=document.createElement('div');hlp.id='hlp';hlp.setAttribute('role','tooltip');document.body.appendChild(hlp);
+function hlpShow(b,pin){var t=HELP[b.getAttribute('data-help')];if(!t)return;hlp.textContent=t;hlp.classList.add('on');var r=b.getBoundingClientRect(),vw=window.innerWidth||800,vh=window.innerHeight||600,w=Math.min(320,vw-16);hlp.style.maxWidth=w+'px';var hw=hlp.offsetWidth||w,hh=hlp.offsetHeight||60,x=Math.max(8,Math.min(r.right-hw,vw-hw-8)),y=r.bottom+6;if(y+hh>vh-8)y=Math.max(8,r.top-hh-6);hlp.style.left=x+'px';hlp.style.top=y+'px';
+  if(pin){if(hlpPin&&hlpPin!==b)hlpPin.setAttribute('aria-expanded','false');hlpPin=b;b.setAttribute('aria-expanded','true')}}
+function hlpHide(){hlp.classList.remove('on');if(hlpPin)hlpPin.setAttribute('aria-expanded','false');hlpPin=null}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.hq');if(b){e.preventDefault();e.stopPropagation();if(hlpPin===b)hlpHide();else hlpShow(b,true);return}if(hlpPin&&!(e.target.closest&&e.target.closest('#hlp')))hlpHide()},true);
+document.addEventListener('mouseover',function(e){var b=e.target.closest&&e.target.closest('.hq');if(b&&!hlpPin)hlpShow(b,false)});
+document.addEventListener('mouseout',function(e){var b=e.target.closest&&e.target.closest('.hq');if(b&&!hlpPin)hlp.classList.remove('on')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&hlp.classList.contains('on'))hlpHide()});
+window.addEventListener('scroll',function(){if(hlp.classList.contains('on'))hlpHide()},true);
+var _gm140=gm;gm=function(){var r=_gm140.apply(this,arguments);helpScan($('gmod'));return r};
+/* ---- ربط الشاشات ---- */
+var _def140=defaults;defaults=function(){_def140();ar38('bin');S.ui=S.ui||{};if(S.ui.help===undefined)S.ui.help=true;try{document.body.classList.toggle('nohelp',S.ui.help===false)}catch(e){}};
+var _nav140=nav;nav=function(k){if(me&&!ADMIN()&&NAVP[k]&&!navOk(k)){toast(noPerm([].concat(NAVP[k])[0]));k='dash'}var r=_nav140(k);try{stabApply();navApply();helpScan()}catch(e){try{console.error(e)}catch(x){}}return r};
+var _render140=render;render=function(){_render140.apply(this,arguments);try{txActs()}catch(e){try{console.error(e)}catch(x){}}};
+var _ent140=enter;enter=function(u){var r=_ent140.apply(this,arguments);navAll=false;navApply();return r};
+/* نصوص الشرح (بتظهر لما تقف على «؟» أو تدوس عليها) */
+Object.assign(HELP,{
+'h-new':'هنا بتسجل أي تحويل أو استلام على محفظة من محافظك. البرنامج بيحسب العمولة ورسوم الشبكة لوحده، وتقدر تعدّلهم قبل التأكيد.',
+wal:'المحفظة اللي العملية هتتعمل منها أو عليها. رصيدها بيظهر تحتها، وحدودها اليومية والشهرية تحت زرار التأكيد.',
+ph:'رقم موبايل العميل (11 رقم يبدأ بـ 01). بيتستخدم في الديون وفي العمولة الخاصة لو العميل ليه عمولة مختلفة.',
+cn:'اختياري. بيظهر في المعاملات وكشف الديون.',
+am:'المبلغ اللي هيتحوّل أو اللي وصلك، من غير العمولة.',
+cm:'اللي هتاخده من العميل. بيتحسب لوحده من شرائح العمولة (الإعدادات ← العمولة والرسوم)، ولو غيّرته بإيدك البرنامج مش هيرجّعه.',
+fnet:'لو المستلم على نفس شركة محفظتك اختار «نفس الشبكة»، ولو على شركة تانية اختار «شبكة أخرى». ده بيغيّر الرسوم اللي الشركة بتخصمها.',
+fe:'الرسوم اللي شركة المحفظة بتخصمها منك على التحويل. بتتحسب من قواعد الرسوم في الإعدادات وتقدر تعدّلها.',
+fby:'«على المحل»: الرسوم بتتخصم من ربحك. «على العميل»: العميل بيدفعها فوق المبلغ والعمولة وبتدخل الدرج.',
+df:'علّم هنا لو العميل مدفعش دلوقتي. العملية بتتسجل دين عليه وتظهر في «الديون»، ولما يدفع دوس «تسوية الدين».',
+'h-list':'آخر العمليات. تقدر تفلتر بالنوع، وتعدّل أو تحذف حسب صلاحياتك. الحذف بيرجّع الفلوس مكانها والعملية بتروح سلة المحذوفات.',
+'h-rep':'ملخص النهارده: عدد العمليات والمستلم والمرسل والأرباح والمصروفات.',
+'h-ch':'صافي الربح لكل يوم من آخر 7 أيام (تحويلات + مبيعات + ماكينات + صيانة − مصروفات).',
+'h-sms':'لو تطبيق الـSMS متربط الرسايل بتيجي هنا لوحدها. ولو مش متربط الصق نص رسالة المحفظة والبرنامج هيفهمها ويسجّل العملية.',
+sms:'الصق نص الرسالة زي ما جاتلك من فودافون كاش أو إنستا باي، ودوس «وصلت رسالة جديدة».',
+mcm:'العمولة اللي هتاخدها على العملية دي. البرنامج بيحسبها لوحده وتقدر تغيّرها قبل التسجيل.',
+'h-sh':'الوردية هي فترة شغل الموظف. بتفتحها بعدّ الكاش اللي في الدرج، وتقفلها بعدّه تاني، والبرنامج بيقولك فيه عجز ولا زيادة.',
+sh0:'عدّ الفلوس اللي في الدرج فعلًا واكتبها. لو أكتر من المتوقع البرنامج هيسألك الزيادة جت منين.',
+sh1:'عدّ الكاش اللي في الدرج آخر الوردية واكتبه. الفرق عن المتوقع بيتسجل عجز أو زيادة باسم الموظف.',
+sh2:'المبلغ اللي هتسيبه فكّة للوردية الجاية. الباقي بيتنقل لكاش الخزنة.',
+'h-cm2':'لما تحط فلوس في الدرج من برّه (إيداع)، أو تاخد منه لحاجة مش مصروف ولا عملية (سحب أرباح، سلفة…). الحركة تقدر تلغيها بعدين بحركة عكسية.',
+cw:'اكتب السبب بوضوح. بيظهر في تقرير الوردية وسجل الأحداث.',
+'h-fd':'شحن رصيد محفظة من الكاش، أو سحب رصيد محفظة كاش، أو نقل رصيد من محفظة لمحفظة.',
+fk:'«تغذية»: بتدفع كاش وتاخد رصيد على المحفظة. «سحب»: بتحوّل رصيد المحفظة كاش. «تحويل بين محفظتين»: بتنقل رصيد من محفظة للتانية.',
+ff:'أي رسوم أو مصاريف اتدفعت على العملية دي. بتتحسب مصروف وبتقلل الربح.',
+rt:'اختار التقرير والفترة. «ملخص شامل» بيجمع كل الأرباح (تحويلات + مبيعات + ماكينات + صيانة) ناقص المصروفات.',
+'h-cm':'لو المحفظة ملهاش شرائح عمولة، العمولة بتتحسب بالقاعدة دي: كل X جنيه عليهم Y جنيه.',
+cb:'مثلًا 500 يعني كل 500 جنيه أو جزء منها.',
+cr:'العمولة على كل شريحة. مثلًا 5 يعني 500 جنيه = 5، و501 جنيه = 10.',
+'h-ct':'عمولة مختلفة حسب المبلغ لكل محفظة ولكل اتجاه. مثال: لحد 1000 = 10 ج، ومن 1000 لـ 5000 = 5 على الألف.',
+ctw:'المحفظة اللي الشرائح دي ليها. «كل المحافظ» بتتطبق على أي محفظة ملهاش شرائح خاصة.',
+ctd:'شرائح التحويل منفصلة عن شرائح الاستلام.',
+fbd:'الاختيار اللي بيظهر لوحده في شاشة التحويل: رسوم الشبكة على المحل ولا على العميل.',
+'h-fe':'الرسوم اللي شركات المحافظ بتخصمها على التحويل. عدّلها لو الشركة غيّرت أسعارها.',
+'h-th':'البرنامج بينبهك في لوحة التحكم لما الكاش أو رصيد محفظة يقل عن الرقم ده، أو لما تقرب من حد المحفظة.',
+tl:'مثلًا 85 يعني نبّهني لما أستخدم 85٪ من الحد اليومي أو الشهري.',
+'h-us':'كل واحد بيشتغل على البرنامج يبقى ليه مستخدم وكلمة سر، عشان كل عملية تتسجل باسمه.',
+ur:'«مدير»: كل الصلاحيات. «موظف»: بياخد الصلاحيات العامة أو صلاحيات الدور اللي تختاره.',
+up:'6 حروف أو أرقام على الأقل.',
+'h-pp':'جدول بكل عمليات البرنامج. «تنفيذ» يعني يعمل العملية، و«تعديل» و«حذف» يعني يغيّر أو يلغي عملية اتسجلت. اللي مش متعلّم عليه الموظف مش هيقدر يعمله.',
+pm_disc:'أقصى خصم يقدر الموظف يعمله في فاتورة البيع، كنسبة من إجمالي الفاتورة.',
+'h-ro':'لو عندك موظفين بصلاحيات مختلفة (كاشير، مشرف…) اعمل لكل نوع دور بجدول صلاحياته واختاره للمستخدم. اللي ملوش دور بياخد الصلاحيات العامة.',
+ron:'مثلًا: كاشير، مشرف وردية، مسؤول مخزن.',
+rodisc:'أقصى خصم لأي حد على الدور ده، كنسبة من الفاتورة.',
+'h-lc':'البرنامج بيشتغل تجريبي 7 أيام. ابعت طلب الاشتراك على واتساب، وهيوصلك كود تحطه هنا.',
+lcode:'الصق الكود اللي وصلك كامل زي ما هو.',
+'h-bk':'البرنامج بياخد نسخة احتياطية لوحده، بس الأحسن تاخد نسخة على فلاشة كل فترة.',
+'h-dm':'«فحص سلامة البيانات» بيتأكد إن الكاش وأرصدة المحافظ والمخزون مطابقين لكل الحركات. لو ظهر خطأ ابعتلنا صورة منه.',
+'h-dt':'بيمسح كل حاجة ويرجّع البرنامج لأول تشغيل، بعد نسخة احتياطية.',
+'h-bin':'أي حاجة اتحذفت أو اتلغت بتيجي هنا وتقدر ترجّعها. الاسترجاع بيرجّع أثرها على الكاش والمحافظ.',
+'h-scr':'خلّي القائمة فيها الشاشات اللي بتستخدمها بس. الباقي بيفضل موجود تحت «المزيد».',
+'h-ex':'أي فلوس بتطلع من الدرج على مصاريف المحل (إيجار، كهربا، بوفيه…). بتتخصم من الكاش ومن صافي الربح.',
+ed:'اسم البند، مثلًا: كهربا، إيجار، بوفيه.',
+'h-aw':'ضيف كل محفظة بتشتغل عليها. رصيدها بيتحرك لوحده مع كل عملية.',
+wt:'نوع المحفظة بيحدد رسوم التحويل والرسايل اللي البرنامج بيفهمها.',
+wp:'رقم المحفظة (11 رقم) أو عنوان إنستا باي.',
+wb:'الرصيد اللي على المحفظة دلوقتي قبل ما تبدأ تسجّل عليها.',
+wl1:'أقصى مبلغ تقدر تحوّله في اليوم حسب شركة المحفظة. البرنامج بيمنعك تعدّيه.',
+wl2:'أقصى مبلغ تقدر تستلمه في اليوم حسب شركة المحفظة.',
+wl3:'أقصى مبلغ تقدر تحوّله في الشهر.',
+wl4:'أقصى مبلغ تقدر تستلمه في الشهر.',
+wu1:'لو المحفظة اتعمل عليها عمليات النهارده قبل ما تضيفها للبرنامج، اكتب مجموعها هنا عشان المتبقي من الحد يتحسب صح.',
+wu3:'مجموع اللي اتحوّل الشهر ده قبل ما تضيف المحفظة.',
+'h-wl':'كل محافظك وأرصدتها وحدودها. تقدر تعدّل الاسم والرقم والحدود. المحفظة اللي عليها حركات مش بتتحذف عشان الحسابات متبوظش.',
+'h-pm':'البيانات اللي بتظهر على الفاتورة المطبوعة.',
+rw:'حسب الطابعة الحرارية: 80 مم (الأشهر) أو 58 مم.',
+pk:'«بالكمية» زي الإكسسوار. «جهاز بـ IMEI» كل قطعة ليها رقم وضمان. «خدمة» ملهاش مخزون.',
+pc:'لو المنتج عليه باركود امسحه هنا بالقارئ عشان تبيعه بسرعة.',
+pcost:'سعر الشراء. بيتستخدم في حساب الربح وقيمة المخزون.',
+ppr:'السعر اللي بتبيع بيه للعميل.',
+pmin:'لما الكمية توصل للرقم ده البرنامج ينبّهك تطلب تاني.',
+pw:'مدة ضمان الجهاز بالأيام من يوم البيع.',
+pq0:'الكمية اللي عندك دلوقتي من المنتج ده.',
+'h-pst':'عدّ البضاعة اللي عندك واكتب الكمية الفعلية. الفرق بيتسجل حركة جرد.',
+'h-pi':'الصق الأعمدة من إكسل بالترتيب المكتوب، أو ارفع ملف CSV.',
+'h-pu':'سجّل البضاعة اللي اشتريتها. الكمية بتزيد في المخزن والتكلفة بتتحسب متوسط لوحدها.',
+pus:'المورد اللي اشتريت منه. لو مدفعتش كله الباقي بيتسجل عليك في حسابه.',
+puc:'سعر الشراء للقطعة الواحدة.',
+pucash:'اللي دفعته كاش من الدرج. الباقي (لو فيه) بيتسجل دين للمورد.',
+'h-pa':'العميل اللي بيشتري آجل أو بيقسّط، والمورد اللي بتشتري منه. كل واحد ليه كشف حساب.',
+ptk:'«مندوب ماكينات»: اللي بيشحنلك ماكينة الدفع بالآجل.',
+pto:'لو كان ليك أو عليك فلوس معاه قبل ما تبدأ البرنامج اكتبها هنا.',
+pq:'امسح الباركود أو اكتب اسم المنتج واضغط Enter.',
+pcu:'اختار العميل لو هيشتري آجل أو جزء آجل. من غير عميل لازم يدفع الفاتورة كلها.',
+pdi:'خصم على الفاتورة كلها بالجنيه.',
+pcash:'اللي العميل دفعه كاش.',
+pwa:'اللي العميل حوّله على محفظة من محافظك.',
+'h-mc':'ماكينات الدفع (فوري، أمان…) ورصيد كل واحدة.',
+mof:'اللي بتاخده من العميل فوق مبلغ الخدمة.',
+moc:'العمولة اللي الشركة بتديهالك على العملية (من دليل الخدمات).',
+mor:'رقم العملية من إيصال الماكينة. بيمنع تسجيل نفس العملية مرتين وبيساعد في مطابقة كشف الشركة.',
+mfk:'«تغذية»: شحن رصيد الماكينة. «سحب»: رجّع رصيد الماكينة كاش. «تسوية»: لو رصيد الماكينة الفعلي مختلف عن البرنامج. «من مندوب»: تغذية بالآجل.',
+'h-ag':'المندوب بيشحنلك الماكينة وانت بتدفعله بعدين. البرنامج بيحسب اللي عليك واللي اتأخر.',
+'h-ms':'الخدمات اللي بتقدمها على الماكينات، ورسوم كل خدمة وعمولتك منها.',
+'h-mr':'الصق كشف حساب الشركة والبرنامج هيقولك العمليات الناقصة أو الزيادة أو المختلفة.',
+'h-mol':'آخر عمليات الماكينات. «إلغاء» بيرجّع رصيد الماكينة والفلوس ويشيل ربح العملية.',
+'h-ia':'قسّط مبلغ على عميل على عدد شهور، بفائدة لو عايز. البرنامج بيعمل جدول ويفكّرك بالمتأخر.',
+ip_:'نسبة الفائدة على المبلغ كله (مش شهري). مثلًا 10٪ على 3000 = 300.',
+isl:'لو التقسيط على فاتورة بيع آجل اختارها.',
+'h-fx':'استلم الجهاز من العميل وسجّل العطل والعربون. لما يخلص تسلّمه وتحصّل الباقي.',
+fxdp:'المبلغ اللي العميل دفعه مقدّم. بيدخل الدرج دلوقتي.',
+'h-lk':'العميل بيحوّلك على محفظة (مثلًا فودافون كاش) وانت بتحوّل لرقم تاني من محفظة تانية (مثلًا إنستا باي). العمليتين بيتسجلوا مع بعض.',
+lkm:'«تتخصم من المبلغ»: بتحوّل المبلغ ناقص العمولة. «العميل يدفعها كاش»: بتحوّل المبلغ كامل والعميل يدفع العمولة كاش.',
+'h-co':'لما العميل يعمل العملية من موبايله أو من محفظة مش بتاعتك وانت تاخد عمولة كاش بس.',
+'h-rc':'اكتب الرصيد اللي ظاهر على الموبايل فعلًا. لو مختلف عن البرنامج بيتسجل فرق ويظهر في التقارير.',
+'h-lg':'كل حاجة اتعملت في البرنامج: مين عمل إيه وإمتى. تقدر تفلتر بالتاريخ والموظف ونوع الحدث.',
+'h-sl':'اربط موبايل المحل بالبرنامج عشان رسايل المحافظ تتسجل لوحدها.',
+smslate:'الرسالة اللي توصل متأخرة (مثلًا الموبايل كان فاصل) مش بتتسجل لوحدها، بتستنى المدير يراجعها.',
+g_why:'السبب بيتسجل في سجل الأحداث وسلة المحذوفات عشان المدير يراجعه.',
+g_fb:'«المحل»: الرسوم بتتخصم من ربحك. «العميل»: العميل دفعها فوق المبلغ.'
+});
+/* ===== /modules 1.4.0 ===== */
 /* ===== END modules ===== */
 S=load();defaults();$('rf').value=$('rto').value=ds(new Date());$('sms').value=SAMP[0];inb();fillW();fillU();
 var sid=null;try{sid=sessionStorage.getItem('cashSess')}catch(e){}
-var CHANGELOG=[{v:'1.3.9',items:['حماية رسائل SMS من التكرار: كل عملية ليها بصمة من رقم العملية (أو التاريخ والوقت والمبلغ والرقم والرصيد لو مفيش رقم عملية). نفس الرسالة لو اتبعتت مرتين مش هتتضاف تاني، ولو العميل حوّل مرتين فعلًا الاتنين هيتضافوا مع تنبيه', 'كشف الرسائل المزيفة: الرسالة الجاية من رقم موبايل عادي، أو رقم المحفظة اللي فيها مش من محافظك، أو وقتها في المستقبل، بتستنى مراجعة المدير ومش بتتسجل لوحدها. والرصيد اللي مش راكب أو الرسالة الملصوقة يدوي بيوقفوا التسجيل التلقائي', 'لو النت أو الموبايل أو الكمبيوتر فصل: الرسائل اللي توصل متأخر بتستنى المدير. بيظهرله تنبيه وشاشة مراجعة فيها: أضف المحدد، أو أضف الكل، أو ماتضفش حاجة، أو بعدين. والعملية اللي شكلها اتسجلت يدوي بتتربط بالعملية اليدوية من غير ما تتحسب مرتين', 'زرار مزامنة في صفحة رسائل SMS بيوضح الموبايل متصل ولا لأ، وكام رسالة لسه على الموبايل، وكام مستنية على الكمبيوتر، وكام مستنية المدير', 'تطبيق الأندرويد: حالة لكل رسالة (لسه على الموبايل، وصلت الكمبيوتر، اتسجلت، مكررة، مستنية المدير، اترفضت)، وإعادة إرسال تلقائي أول ما الشبكة ترجع، وزرار مزامنة', 'لو الكاشير لغى رسالة أو البرنامج اتقفل والرسالة مفتوحة، الرسالة مش بتضيع وبتروح للمدير']},{v:'1.3.8',items:['رصيد المحفظة قبل وبعد كل عملية بيظهر في قائمة المعاملات وفي تقرير «رصيد قبل/بعد ومطابقة SMS»، ولو رصيد الرسالة مختلف عن السيستم بتظهر علامة «فرق رصيد»','شاشة «مطابقة الأرصدة»: الفروق المفتوحة من الرسائل (سوّي أو تجاهل بسبب)، مطابقة يدوية بالرصيد الفعلي، وكل تسوية بتتسجل وتظهر في صافي الربح وسجل الأحداث','«سحب + إيداع مربوط»: العميل يحوّل على محفظة وانت تحوّل من محفظة تانية في خطوة واحدة، والعمولة تتخصم من المبلغ أو تتدفع كاش، والحذف والاسترجاع بالطرفين مع بعض','«عمولة بدون محفظة»: عمولة كاش لعملية اتعملت من موبايل العميل، بتدخل الدرج والأرباح من غير ما تلمس أرصدة المحافظ','الأدوار المخصصة: اعمل دور بصلاحيات محددة (منها الحذف ومطابقة الأرصدة وسجل الأحداث) واختاره لكل مستخدم','سجل الأحداث بفلاتر (تاريخ، مستخدم، نوع الحدث، بحث) وتصدير إكسل، والسجل بقى بيحتفظ بـ 5000 حدث بدل 400']},{v:'1.3.7',items:['شرائح العمولة لكل محفظة ولكل اتجاه (تحويل/استلام): مبلغ ثابت أو على الألف أو نسبة، مع تقريب لأعلى (مثلاً لأقرب 5)، وتحذير فوري من الفجوات والتداخل والانكسار بين الشرائح','عمولة خاصة لكل عميل (من كشف حساب العميل) بتتطبق تلقائي لما تكتب رقمه في التحويل','تختار رسوم الشبكة على المحل ولا على العميل (افتراضي من الإعدادات وتقدر تغيّره في كل تحويل)، والبرنامج بيوريك المطلوب من العميل','كارت كل محفظة بيعرض المتبقي من الحدود الأربعة (تحويل/استلام يومي وشهري)، ورسالة تخطي الحد بتقول المتبقي كام']},{v:'1.3.6',items:['المناديب: تغذية ماكينات الدفع من مندوب بالآجل (رصيد + عمولة)، سداد له على دفعات أو مرة واحدة من سند دفع، مهلة سداد وتنبيه بالمتأخر، كشف حساب وتقرير المناديب','عمولات المناديب بتتخصم من صافي الربح في الملخص الشامل ومن رأس المال، والمناديب مش بيظهروا في قائمة العملاء']},{v:'1.3.5',items:['واجهة جديدة: قائمة جانبية بمجموعات وأيقونات، لوحة تحكم باختصارات ورسم بياني لصافي الربح 7 أيام','شاشة POS بتصميم جديد: بلاطات منتجات بلمسة وتصنيفات، سلة وإجمالي كبير وزرار بيع واضح']},{v:'1.3.4',items:['سلة المحذوفات، لقطات رأس المال عند كل إغلاق وردية، تصدير CSV/إكسل من كل جدول وتقرير، وتنبيهات رقابة (بيع بأقل من التكلفة، خصومات كبيرة، مرتجعات وفروق جرد متكررة)']},{v:'1.3.3',items:['الأقساط (جدول وتحصيل وتذكير واتساب) والصيانة (تذاكر وعربون وقطع غيار) وشراء الأجهزة المستعملة']},{v:'1.3.2',items:['ماكينات الدفع (فوري / أمان / مصاري …): خدمات وعمولات وتغذية وتسوية ومطابقة كشف الحساب']},{v:'1.3.1',items:['الأجهزة بالـIMEI: ضمان وبحث وملصقات باركود واستبدال جهاز قديم']},{v:'1.3.0',items:['نقطة البيع POS: سلة وباركود ودفع مختلط (كاش/محفظة/آجل) وخصم ومرتجعات وفاتورة حرارية 58/80 مم وإرسال واتساب']},{v:'1.2.9',items:['المنتجات والمخزون والمشتريات: تكلفة متوسطة وحد طلب وجرد واستيراد من إكسل']},{v:'1.2.8',items:['العملاء والموردين: كشف حساب وسندات قبض ودفع وإرسال واتساب']},{v:'1.2.7',items:['قواعد رسوم التحويل قابلة للتعديل لكل شركة (نفس الشبكة / شبكة أخرى، ثابت أو نسبة بحد أدنى وأقصى)']},{v:'1.2.6',items:['تحديث تلقائي: البرنامج بيعرض «يوجد تحديث متاح» لما ينزل إصدار جديد، وبيتحدّث بضغطة بعد أخذ نسخة احتياطية','كارت «الإصدار والتحديثات» في الإعدادات مع زر التحقق من وجود تحديث','رسالة «ما الجديد» بعد كل تحديث']},{v:'1.2.5',items:['رسوم التحويل في شاشة «تحويل جديد»: 1 ج ثابتة، وإنستا باي 0.1% بحد أدنى 0.5 وأقصى 20 ج، وتقدر تعدّلها','الرسوم بتتخصم من رصيد المحفظة وبتظهر في صافي الربح']},{v:'1.2.4',items:['نظام اشتراك جديد: تجربة 7 أيام ثم تفعيل بكود مربوط بجهازك','بعد انتهاء الاشتراك فيه 3 أيام سماح وبعدها قراءة فقط (بياناتك محفوظة)','طلب الاشتراك عبر واتساب برقم جهازك بضغطة']},{v:'1.2.3',items:['رسوم إنستا باي 0.1% بحد أدنى 0.5 وأقصى 20 ج']},{v:'1.2.1',items:['كاش الخزنة منفصل عن كاش الدرج: عند قفل الوردية الكاش بيتنقل للخزنة، وفي البداية بتسحب اللي محتاجه منها','أي زيادة عن الخزنة بتتسجل إيداع جديد أو فرق جرد، ومفيش عجز وهمي']}];
+var CHANGELOG=[{v:'1.4.0',items:['واجهة أبسط: القائمة بتعرض الأساسي بس والباقي تحت «المزيد»، وأي ميزة بتستخدمها بتظهر لوحدها. وتقدر تختار القائمة بنفسك من الإعدادات ← عام ← شكل البرنامج والقائمة', 'علامة «؟» جنب الحقول والأقسام: حط الماوس عليها أو دوس عليها يظهرلك شرح بسيط. وتقدر تخفيها من نفس المكان', 'الإعدادات بقت تبويبات: عام، المستخدمين والصلاحيات، الفلوس والعمولات، سلة المحذوفات، متقدم. ورسوم الشبكة وحدود المحفظة والرصيد الافتتاحي بقوا مطويين تحت «تفاصيل»', 'صلاحيات تفصيلية لكل عملية (تنفيذ / تعديل / حذف) في الصلاحيات العامة وفي كل دور، مع أزرار تعليم الكل ومسح الكل والافتراضي. الافتراضي زي قبل كده والتعديل والحذف مقفولين لحد ما المدير يفتحهم', 'تعديل المعاملات بسبب إجباري: المبلغ والعمولة والرسوم والرقم، والأرصدة بتتظبط لوحدها. مبلغ رسالة الـSMS والعملية المربوطة مقفولين', 'الموظف يعدّل أو يحذف عمليات ورديته المفتوحة بس (لو معاه الصلاحية)، والقديم للمدير أو لصلاحية «ورديات قديمة»', 'تعديل وحذف المصروفات، إلغاء إيداع/سحب الكاش بحركة عكسية، إلغاء تغذية وتحويل المحافظ، إلغاء السندات، إلغاء عمليات الماكينات، تعديل العملاء والموردين والمحافظ والخدمات والمستخدمين', 'الحذف مش بيمسح: كل محذوف بيروح «سلة المحذوفات» بالسبب ومين وإمتى وتقدر ترجّعه. ومينفعش تحذف محفظة عليها حركات، ولا تلغي حاجة لو الرصيد أو الدرج مش مكفي', 'كل تعديل وحذف وإلغاء بيتسجل في سجل الأحداث بالقيمة القديمة والجديدة، والمدير بيشوف تنبيه بعدد الحذف والتعديل النهارده، والرقابة بتنبه على اللي بيعدّل كتير']},{v:'1.3.9',items:['حماية رسائل SMS من التكرار: كل عملية ليها بصمة من رقم العملية (أو التاريخ والوقت والمبلغ والرقم والرصيد لو مفيش رقم عملية). نفس الرسالة لو اتبعتت مرتين مش هتتضاف تاني، ولو العميل حوّل مرتين فعلًا الاتنين هيتضافوا مع تنبيه', 'كشف الرسائل المزيفة: الرسالة الجاية من رقم موبايل عادي، أو رقم المحفظة اللي فيها مش من محافظك، أو وقتها في المستقبل، بتستنى مراجعة المدير ومش بتتسجل لوحدها. والرصيد اللي مش راكب أو الرسالة الملصوقة يدوي بيوقفوا التسجيل التلقائي', 'لو النت أو الموبايل أو الكمبيوتر فصل: الرسائل اللي توصل متأخر بتستنى المدير. بيظهرله تنبيه وشاشة مراجعة فيها: أضف المحدد، أو أضف الكل، أو ماتضفش حاجة، أو بعدين. والعملية اللي شكلها اتسجلت يدوي بتتربط بالعملية اليدوية من غير ما تتحسب مرتين', 'زرار مزامنة في صفحة رسائل SMS بيوضح الموبايل متصل ولا لأ، وكام رسالة لسه على الموبايل، وكام مستنية على الكمبيوتر، وكام مستنية المدير', 'تطبيق الأندرويد: حالة لكل رسالة (لسه على الموبايل، وصلت الكمبيوتر، اتسجلت، مكررة، مستنية المدير، اترفضت)، وإعادة إرسال تلقائي أول ما الشبكة ترجع، وزرار مزامنة', 'لو الكاشير لغى رسالة أو البرنامج اتقفل والرسالة مفتوحة، الرسالة مش بتضيع وبتروح للمدير']},{v:'1.3.8',items:['رصيد المحفظة قبل وبعد كل عملية بيظهر في قائمة المعاملات وفي تقرير «رصيد قبل/بعد ومطابقة SMS»، ولو رصيد الرسالة مختلف عن السيستم بتظهر علامة «فرق رصيد»','شاشة «مطابقة الأرصدة»: الفروق المفتوحة من الرسائل (سوّي أو تجاهل بسبب)، مطابقة يدوية بالرصيد الفعلي، وكل تسوية بتتسجل وتظهر في صافي الربح وسجل الأحداث','«سحب + إيداع مربوط»: العميل يحوّل على محفظة وانت تحوّل من محفظة تانية في خطوة واحدة، والعمولة تتخصم من المبلغ أو تتدفع كاش، والحذف والاسترجاع بالطرفين مع بعض','«عمولة بدون محفظة»: عمولة كاش لعملية اتعملت من موبايل العميل، بتدخل الدرج والأرباح من غير ما تلمس أرصدة المحافظ','الأدوار المخصصة: اعمل دور بصلاحيات محددة (منها الحذف ومطابقة الأرصدة وسجل الأحداث) واختاره لكل مستخدم','سجل الأحداث بفلاتر (تاريخ، مستخدم، نوع الحدث، بحث) وتصدير إكسل، والسجل بقى بيحتفظ بـ 5000 حدث بدل 400']},{v:'1.3.7',items:['شرائح العمولة لكل محفظة ولكل اتجاه (تحويل/استلام): مبلغ ثابت أو على الألف أو نسبة، مع تقريب لأعلى (مثلاً لأقرب 5)، وتحذير فوري من الفجوات والتداخل والانكسار بين الشرائح','عمولة خاصة لكل عميل (من كشف حساب العميل) بتتطبق تلقائي لما تكتب رقمه في التحويل','تختار رسوم الشبكة على المحل ولا على العميل (افتراضي من الإعدادات وتقدر تغيّره في كل تحويل)، والبرنامج بيوريك المطلوب من العميل','كارت كل محفظة بيعرض المتبقي من الحدود الأربعة (تحويل/استلام يومي وشهري)، ورسالة تخطي الحد بتقول المتبقي كام']},{v:'1.3.6',items:['المناديب: تغذية ماكينات الدفع من مندوب بالآجل (رصيد + عمولة)، سداد له على دفعات أو مرة واحدة من سند دفع، مهلة سداد وتنبيه بالمتأخر، كشف حساب وتقرير المناديب','عمولات المناديب بتتخصم من صافي الربح في الملخص الشامل ومن رأس المال، والمناديب مش بيظهروا في قائمة العملاء']},{v:'1.3.5',items:['واجهة جديدة: قائمة جانبية بمجموعات وأيقونات، لوحة تحكم باختصارات ورسم بياني لصافي الربح 7 أيام','شاشة POS بتصميم جديد: بلاطات منتجات بلمسة وتصنيفات، سلة وإجمالي كبير وزرار بيع واضح']},{v:'1.3.4',items:['سلة المحذوفات، لقطات رأس المال عند كل إغلاق وردية، تصدير CSV/إكسل من كل جدول وتقرير، وتنبيهات رقابة (بيع بأقل من التكلفة، خصومات كبيرة، مرتجعات وفروق جرد متكررة)']},{v:'1.3.3',items:['الأقساط (جدول وتحصيل وتذكير واتساب) والصيانة (تذاكر وعربون وقطع غيار) وشراء الأجهزة المستعملة']},{v:'1.3.2',items:['ماكينات الدفع (فوري / أمان / مصاري …): خدمات وعمولات وتغذية وتسوية ومطابقة كشف الحساب']},{v:'1.3.1',items:['الأجهزة بالـIMEI: ضمان وبحث وملصقات باركود واستبدال جهاز قديم']},{v:'1.3.0',items:['نقطة البيع POS: سلة وباركود ودفع مختلط (كاش/محفظة/آجل) وخصم ومرتجعات وفاتورة حرارية 58/80 مم وإرسال واتساب']},{v:'1.2.9',items:['المنتجات والمخزون والمشتريات: تكلفة متوسطة وحد طلب وجرد واستيراد من إكسل']},{v:'1.2.8',items:['العملاء والموردين: كشف حساب وسندات قبض ودفع وإرسال واتساب']},{v:'1.2.7',items:['قواعد رسوم التحويل قابلة للتعديل لكل شركة (نفس الشبكة / شبكة أخرى، ثابت أو نسبة بحد أدنى وأقصى)']},{v:'1.2.6',items:['تحديث تلقائي: البرنامج بيعرض «يوجد تحديث متاح» لما ينزل إصدار جديد، وبيتحدّث بضغطة بعد أخذ نسخة احتياطية','كارت «الإصدار والتحديثات» في الإعدادات مع زر التحقق من وجود تحديث','رسالة «ما الجديد» بعد كل تحديث']},{v:'1.2.5',items:['رسوم التحويل في شاشة «تحويل جديد»: 1 ج ثابتة، وإنستا باي 0.1% بحد أدنى 0.5 وأقصى 20 ج، وتقدر تعدّلها','الرسوم بتتخصم من رصيد المحفظة وبتظهر في صافي الربح']},{v:'1.2.4',items:['نظام اشتراك جديد: تجربة 7 أيام ثم تفعيل بكود مربوط بجهازك','بعد انتهاء الاشتراك فيه 3 أيام سماح وبعدها قراءة فقط (بياناتك محفوظة)','طلب الاشتراك عبر واتساب برقم جهازك بضغطة']},{v:'1.2.3',items:['رسوم إنستا باي 0.1% بحد أدنى 0.5 وأقصى 20 ج']},{v:'1.2.1',items:['كاش الخزنة منفصل عن كاش الدرج: عند قفل الوردية الكاش بيتنقل للخزنة، وفي البداية بتسحب اللي محتاجه منها','أي زيادة عن الخزنة بتتسجل إيداع جديد أو فرق جرد، ومفيش عجز وهمي']}];
 function vcmp(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<3;i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d}return 0}
 function maybeWhatsNew(){if(S.lastSeenVersion===APPV)return;var last=S.lastSeenVersion,fresh=!last&&(!S.users||!S.users.length);S.lastSeenVersion=APPV;try{save()}catch(e){}if(fresh)return;
   var en=CHANGELOG.filter(function(c){return last?(vcmp(c.v,last)>0&&vcmp(c.v,APPV)<=0):c.v===APPV});if(!en.length)return;
