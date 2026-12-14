@@ -2,6 +2,7 @@ package com.amryousri.cashtechsms
 
 import android.Manifest
 import android.app.Activity
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
@@ -55,6 +56,8 @@ class MainActivity : Activity() {
         root.addView(label("4) اختبار"))
         root.addView(btn("إرسال رسالة تجريبية الآن") { sendTest() })
         root.addView(btn("🔄 مزامنة الآن (ابعت المتأخر وهات حالة كل رسالة)") { retry() })
+        root.addView(label("رسالة ماوصلتش للبرنامج؟ هاتها من صندوق رسائل الموبايل، فلترها بالمرسل، واختار اللي تبعته"))
+        root.addView(btn("📥 استرجاع رسايل فاتت") { startActivity(Intent(this, RecoverActivity::class.java)) })
         root.addView(label("5) آخر الرسائل وحالتها"))
         logView = TextView(this).apply { textSize = 13f; setTextColor(Color.BLACK) }
         root.addView(logView)
@@ -67,7 +70,8 @@ class MainActivity : Activity() {
     private fun hasSms() = Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
 
     private fun requestSms() {
-        if (Build.VERSION.SDK_INT >= 23) requestPermissions(arrayOf(Manifest.permission.RECEIVE_SMS), 7)
+        // READ_SMS (1.2.0) لاسترجاع الرسايل اللي فاتت من صندوق الوارد
+        if (Build.VERSION.SDK_INT >= 23) requestPermissions(arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS), 7)
     }
 
     override fun onRequestPermissionsResult(r: Int, p: Array<out String>, g: IntArray) { super.onRequestPermissionsResult(r, p, g); refresh() }
@@ -82,7 +86,7 @@ class MainActivity : Activity() {
         val tf = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
         val l = Sync.log(this).take(40)
         logView.text = if (l.isEmpty()) "مفيش رسائل لسه" else l.joinToString("\n\n") {
-            tf.format(Date(it.optLong("ts"))) + " · " + it.optString("from") + "\n" + it.optString("snip") + "\n" + Sync.stateText(it)
+            (if (it.optBoolean("man")) "📥 " else "") + tf.format(Date(it.optLong("ts"))) + " · " + it.optString("from") + "\n" + it.optString("snip") + "\n" + Sync.stateText(it)
         }
     }
 
