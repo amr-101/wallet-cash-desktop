@@ -23,7 +23,7 @@ const poll=()=>E('smsPoll()');const txN=()=>E('S.tx.filter(function(x){return !x
 const vf=(amt,ph,bal,ref)=>'تم استلام مبلغ '+amt+' جنيه من '+ph+'؛\nعلى رقم محفظتك 01000000000 بتاريخ 10:15 26-12-14.\nرصيدك الحالي: '+bal+' جنيه\nرقم العملية: '+ref;
 
 // ===== 1) الإصدار =====
-const PV=require('../package.json').version;ok(PV==='1.4.2'&&E('APPV')===PV&&E('CHANGELOG[0].v')===PV,'version 1.4.2 everywhere');ok(E('CHANGELOG[0].items.join(" ")').includes('استرجاع'),'changelog mentions recovery');
+const PV=require('../package.json').version;ok(E('APPV')===PV&&E('CHANGELOG[0].v')===PV,'version '+PV+' everywhere');ok(E('CHANGELOG.filter(c=>c.v==="1.4.2").map(c=>c.items.join(" ")).join("")').includes('استرجاع'),'1.4.2 changelog mentions recovery');
 
 // ===== 2) التوقيع بيغطي علامة «مسترجعة» =====
 const B0=vf(10,'01010000000','7460.50','020000000900'),t0=Date.now();
