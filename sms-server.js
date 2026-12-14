@@ -42,11 +42,13 @@ function createSmsServer(dir, opts) {
         save(); return send(res, 200, { ok: true, st: out });
       }
       if (req.url === '/sms') {
-        const id = String(b.id || ''), from = String(b.from || ''), body = String(b.body || ''), ts = Number(b.ts) || 0;
-        if (!id || !body || body.length > 4000 || !sigOk(req.headers['x-sig'], hmac(d.secret, [id, from, ts, body].join('\n')))) return send(res, 401, { error: 'sig' });
+        // man = رسالة مسترجعة يدوي من صندوق الوارد على الموبايل (1.4.2). التوقيع بيغطيها عشان محدش يشيل العلامة في السكة.
+        const id = String(b.id || ''), from = String(b.from || ''), body = String(b.body || ''), ts = Number(b.ts) || 0, man = b.man === 1 || b.man === true;
+        const sigMsg = [id, from, ts, body].concat(man ? ['man'] : []).join('\n');
+        if (!id || !body || body.length > 4000 || !sigOk(req.headers['x-sig'], hmac(d.secret, sigMsg))) return send(res, 401, { error: 'sig' });
         d.last = now(); const key = d.id + ':' + id;
         const dup = st.seen.indexOf(key) > -1;
-        if (!dup) { st.seen.push(key); if (st.seen.length > 3000) { st.seen.slice(0, st.seen.length - 2000).forEach(k => { delete st.state[k]; }); st.seen = st.seen.slice(-2000); } st.queue.push({ id: key, from, body, ts, rcv: now(), dev: d.id }); setState(key, 'q'); }
+        if (!dup) { st.seen.push(key); if (st.seen.length > 3000) { st.seen.slice(0, st.seen.length - 2000).forEach(k => { delete st.state[k]; }); st.seen = st.seen.slice(-2000); } st.queue.push(Object.assign({ id: key, from, body, ts, rcv: now(), dev: d.id }, man ? { man: 1 } : {})); setState(key, 'q'); }
         save(); return send(res, 200, { ok: true, dup, s: st.state[key] ? st.state[key].s : 'q' });
       }
       return send(res, 404, { error: 'nf' });

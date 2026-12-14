@@ -12,6 +12,7 @@ import java.net.URL
 import java.security.MessageDigest
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
+import kotlin.math.abs
 
 /** كل منطق الربط: الإعدادات، الطابور، التوقيع HMAC، والإرسال لبرنامج الكمبيوتر. */
 object Sync {
@@ -42,13 +43,14 @@ object Sync {
         return kws.any { b.contains(it) }
     }
 
-    fun enqueue(c: Context, id: String, from: String, body: String, ts: Long) {
+    /** man = رسالة مسترجعة يدوي من صندوق الوارد (1.2.0): البرنامج بيمنع المكرر وبيحطها في مراجعة المدير. */
+    fun enqueue(c: Context, id: String, from: String, body: String, ts: Long, man: Boolean = false) {
         synchronized(lock) {
             val p = prefs(c)
             val arr = JSONArray(p.getString("queue", "[]"))
             for (i in 0 until arr.length()) if (arr.getJSONObject(i).getString("id") == id) return
-            arr.put(JSONObject().put("id", id).put("from", from).put("body", body).put("ts", ts))
-            logPut(p, id, from, body, ts)
+            arr.put(JSONObject().put("id", id).put("from", from).put("body", body).put("ts", ts).put("man", man))
+            logPut(p, id, from, body, ts, man)
             // سقف احتياطي: آخر 500 رسالة
             val out = JSONArray()
             val start = maxOf(0, arr.length() - 500)
@@ -62,10 +64,10 @@ object Sync {
     /* ---- سجل حالة كل رسالة (آخر 300): q = لسه على الموبايل، sent = وصلت الكمبيوتر، err = فشل الإرسال (هيعيد) ---- */
     private val FINAL = setOf("done", "dup", "rej", "linked", "bad")
 
-    private fun logPut(p: SharedPreferences, id: String, from: String, body: String, ts: Long) {
+    private fun logPut(p: SharedPreferences, id: String, from: String, body: String, ts: Long, man: Boolean) {
         val arr = JSONArray(p.getString("log", "[]"))
         for (i in 0 until arr.length()) if (arr.getJSONObject(i).getString("id") == id) return
-        arr.put(JSONObject().put("id", id).put("from", from).put("snip", body.take(90)).put("ts", ts).put("st", "q").put("tries", 0).put("err", "").put("pc", ""))
+        arr.put(JSONObject().put("id", id).put("from", from).put("snip", body.take(90)).put("ts", ts).put("st", "q").put("tries", 0).put("err", "").put("pc", "").put("man", man))
         val out = JSONArray()
         for (i in maxOf(0, arr.length() - 300) until arr.length()) out.put(arr.get(i))
         p.edit().putString("log", out.toString()).apply()
@@ -86,6 +88,15 @@ object Sync {
     private fun oldestQueued(c: Context): Long = synchronized(lock) {
         val arr = JSONArray(prefs(c).getString("queue", "[]"))
         if (arr.length() == 0) 0L else (0 until arr.length()).minOf { arr.getJSONObject(it).optLong("ts", 0L) }
+    }
+
+    /** الرسالة دي اتبعتت للبرنامج قبل كده؟ (بنفس الـid، أو نفس المرسل والنص في حدود 10 دقايق) يرجّع حالتها أو "". */
+    fun prevState(log: List<JSONObject>, id: String, from: String, body: String, ts: Long): String {
+        val snip = body.take(90)
+        val o = log.firstOrNull {
+            it.optString("id") == id || (it.optString("from") == from && it.optString("snip") == snip && abs(it.optLong("ts") - ts) < 10 * 60 * 1000L)
+        } ?: return ""
+        return stateText(o)
     }
 
     fun stateText(o: JSONObject): String {
@@ -155,11 +166,15 @@ object Sync {
             val from = item.getString("from")
             val body = item.getString("body")
             val ts = item.getLong("ts")
+            val man = item.optBoolean("man", false)
             try {
-                val (st, _) = post(c, "/sms", JSONObject().put("id", id).put("from", from).put("body", body).put("ts", ts),
-                    hmac(secret, "$id\n$from\n$ts\n$body"))
+                val payload = JSONObject().put("id", id).put("from", from).put("body", body).put("ts", ts)
+                if (man) payload.put("man", 1)
+                val (st, txt) = post(c, "/sms", payload, hmac(secret, "$id\n$from\n$ts\n$body" + (if (man) "\nman" else "")))
                 if (st == 200) {
-                    logUpdate(p, id) { it.put("st", "sent").put("err", "").put("at", System.currentTimeMillis()) }
+                    // لو البرنامج عارف الرسالة قبل كده (مكررة/اتسجلت) بيرجّع حالتها على طول
+                    val known = try { JSONObject(txt).optString("s", "") } catch (e: Exception) { "" }
+                    logUpdate(p, id) { it.put("st", "sent").put("err", "").put("at", System.currentTimeMillis()); if (known.isNotEmpty() && known != "q" && known != "none") it.put("pc", known) }
                     synchronized(lock) {
                         val arr = JSONArray(p.getString("queue", "[]"))
                         val out = JSONArray()

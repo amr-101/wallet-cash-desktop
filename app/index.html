@@ -1535,6 +1535,7 @@ function smsFlags(m){var F=[],p=m.p,now=Date.now(),w=W(m.w),lk=m.src==='link';
   if(lk){var age=(now-m.ts)/60000,L=smsLate();
     if(m.ts>now+5*60000)F.push({k:'fut',s:'hold',t:'وقت الرسالة في المستقبل ('+tm(m.ts)+'). اتأكد من ساعة الموبايل والكمبيوتر'});
     else if(L>0&&age>L)F.push({k:'late',s:'hold',t:'وصلت متأخر '+smsAgo(age)+' (وقت الرسالة '+tm(m.ts)+')'});
+    if(m.man)F.push({k:'rcv',s:'hold',t:'مسترجعة يدوي من صندوق رسائل الموبايل (وقت الرسالة '+tm(m.ts)+')'});
     if(smsNumSender(m.from))F.push({k:'fake',s:'hold',t:'المرسل رقم موبايل عادي ('+m.from+'). رسايل المحافظ والبنوك بتيجي باسم مش رقم، فغالبًا الرسالة مزيفة أو متحوّلة (Forward)'})}
   else F.push({k:'paste',s:'warn',t:'رسالة ملصوقة يدوي. اتأكد إنها وصلت فعلًا على موبايل المحل من المحفظة نفسها'});
   if(!w)F.push({k:'nowal',s:'hold',t:'مفيش محفظة بالنوع ده. اختار المحفظة'});
@@ -1546,10 +1547,10 @@ function smsFlags(m){var F=[],p=m.p,now=Date.now(),w=W(m.w),lk=m.src==='link';
   return F}
 var SMSRISK=['man','fake','dup','weak','wn','fut'];
 function smsRisky(m){return m.flags.some(function(f){return SMSRISK.indexOf(f.k)>-1})}
-function smsLog(m,st,note){logSms({id:m.lid,w:m.w,text:m.text,st:st,note:note||'',from:m.from||'',src:m.src,ts:m.ts});inb()}
+function smsLog(m,st,note){var o={id:m.lid,w:m.w,text:m.text,st:st,note:note||'',from:m.from||'',src:m.src,ts:m.ts};if(m.man)o.man=1;logSms(o);inb()}
 function smsMark(m,s,n){if(m&&m.sid&&window.desktop&&window.desktop.smsMark)try{window.desktop.smsMark([{id:m.sid,s:s,n:n||''}])}catch(e){}}
 function smsIn(o){var t=String(o.text||'').trim();if(!t)return 'empty';
-  var m={lid:S.nid++,src:o.src==='link'?'link':'paste',sid:o.sid||'',from:String(o.from||'').slice(0,40),ts:+o.ts||Date.now(),rcv:+o.rcv||Date.now(),text:t.slice(0,2000)};
+  var m={lid:S.nid++,src:o.src==='link'?'link':'paste',sid:o.sid||'',from:String(o.from||'').slice(0,40),ts:+o.ts||Date.now(),rcv:+o.rcv||Date.now(),text:t.slice(0,2000)};if(o.man&&m.src==='link')m.man=1;
   var p=parse(t);if(!p){smsLog(m,'bad','مقدرتش أفهم المبلغ أو نوع العملية. سجّلها يدوي');smsMark(m,'bad');if(m.src==='paste')toast('رسالة غير مفهومة. اتحفظت في الصندوق للمراجعة');return 'bad'}
   m.p=p;m.fp=smsFp(p,t);var w=wByPv(p.pv);m.w=w?w.id:'';
   var d=smsDupOf(m);if(d&&m.fp.charAt(0)!=='H'){smsLog(m,'dup',d);smsMark(m,'dup',d);aud('رسالة SMS مكررة (اتمنعت)',fmt(p.amt)+' ج – '+d);toast('العملية دي اتسجلت قبل كده: '+d);return 'dup'}
@@ -1562,7 +1563,7 @@ function smsHold(m,quiet){m.st='wait';m.at=Date.now();S.smsq.push(m);var why=m.f
 function smsOpen(m){var p=m.p,w=W(m.w),h=hash(m.text);
   pend={fee:p.fee,bref:p.ref,amt:p.amt,phone:p.phone,name:p.name,t:p.t,bal:p.bal,w:w.id,h:h,id:m.lid,text:m.text,ref:'SMS-'+h+'-'+m.lid+'-'+p.amt,m:m,fp:m.fp};S.smsLive=m;save();
   $('mt').textContent=p.t==='send'?'تحويل أموال':'استلام أموال';$('mamt').textContent=fmt(p.amt)+' ج.م';$('mph').textContent=p.phone||'—';$('mnm').textContent=p.name||'غير معروف';$('mref').textContent=p.ref||pend.ref;$('mwl').textContent=w.name;$('mcm').value=comAuto(w.id,p.t,p.amt,p.phone);
-  $('msrc').textContent=m.src==='link'?'موبايل المحل'+(m.from?' – '+m.from:'')+' · '+tm(m.ts):'لصق يدوي';
+  $('msrc').textContent=m.src==='link'?'موبايل المحل'+(m.from?' – '+m.from:'')+' · '+tm(m.ts)+(m.man?' · مسترجعة يدوي':''):'لصق يدوي';
   $('mwarn').innerHTML=m.flags.map(function(f){return '<div class="al">'+(f.s==='info'?'ℹ ':'⚠ ')+E(f.t)+'</div>'}).join('');
   var man=m.flags.filter(function(f){return f.k==='man'})[0];$('mlink').hidden=!man;$('mlink').setAttribute('data-tx',man?man.id:'');
   $('ov').classList.add('on');if(m.flags.some(function(f){return f.s==='warn'})){stop();$('mcd').textContent='التسجيل التلقائي متوقف: راجع التنبيهات وأكّد بنفسك';$('mbar').style.width='0'}else start(15)}
@@ -1577,7 +1578,7 @@ $('mcancel').onclick=function(){var p=pend;close();S.smsLive=null;if(p&&p.m&&p.m
 $('mlink').onclick=function(){var p=pend,id=this.getAttribute('data-tx');if(!p||!p.m)return;var x=S.tx.filter(function(t){return t.id==id})[0];if(!x||x.smsfp||x.del)return toast('العملية اليدوية مش موجودة أو مربوطة قبل كده');stop();smsLink(p.m,x);close();S.smsLive=null;save();render();toast('اتربطت بالعملية اليدوية #'+x.id+' من غير تكرار')};
 $('sendsms').onclick=function(){var t=$('sms').value.trim();if(!t)return;if(pend)return toast('فيه رسالة مفتوحة. خلّصها الأول');smsIn({src:'paste',text:t,ts:Date.now()})};
 function inb(){var L={done:'اتسجلت',dup:'مكررة',bad:'غير مفهومة',rev:'تحتاج مراجعة',held:'مستنية المدير',linked:'اتربطت بيدوي',rej:'اترفضت',ign:'اتلغت'},C={done:'bl',linked:'bl',dup:'am',bad:'am',rev:'am',held:'am',rej:'rd',ign:'am'};
-  $('inbox').innerHTML=S.sms.slice(0,12).map(function(m){return '<div class="tx"><div><span class="tag '+(C[m.st]||'am')+'">'+(L[m.st]||m.st)+'</span> '+(m.src==='link'?'<small>📱'+E(m.from||'')+' '+(m.ts?tm(m.ts):'')+'</small> ':m.src==='paste'?'<small>✍ لصق</small> ':'')+E(m.text).slice(0,90)+(m.note?'<br><small>'+E(m.note)+'</small>':'')+'</div>'+(m.fix?'<div class="acts"><button class="btn adm" data-fx="'+m.id+'">اضبط الرصيد على '+fmt(m.bal)+'</button></div>':'')+'</div>'}).join('')||'<div class="empty">مفيش رسائل لسه. اختار رسالة تجريبية واضغط وصلت رسالة جديدة.</div>';
+  $('inbox').innerHTML=S.sms.slice(0,12).map(function(m){return '<div class="tx"><div><span class="tag '+(C[m.st]||'am')+'">'+(L[m.st]||m.st)+'</span> '+(m.src==='link'?'<small>📱'+E(m.from||'')+' '+(m.ts?tm(m.ts):'')+(m.man?' · 📥 مسترجعة':'')+'</small> ':m.src==='paste'?'<small>✍ لصق</small> ':'')+E(m.text).slice(0,90)+(m.note?'<br><small>'+E(m.note)+'</small>':'')+'</div>'+(m.fix?'<div class="acts"><button class="btn adm" data-fx="'+m.id+'">اضبط الرصيد على '+fmt(m.bal)+'</button></div>':'')+'</div>'}).join('')||'<div class="empty">مفيش رسائل لسه. اختار رسالة تجريبية واضغط وصلت رسالة جديدة.</div>';
   smsBadge()}
 /* ---- مراجعة المدير ---- */
 var RV={sel:{},w:{}};
@@ -1592,7 +1593,7 @@ function rvRender(){var R=rvRows(),run={},late=0,risky=0;
   var rows=R.map(function(m){var p=m.p,wid=RV.w[m.lid],w=W(wid),b='—';if(m.flags.some(function(f){return f.k==='late'}))late++;if(smsRisky(m))risky++;
     if(w&&p.bal!=null){var r=run[wid]!=null?run[wid]:w.bal,ex=r2(p.t==='recv'?r+p.amt:r-p.amt-(p.fee||0));b=Math.abs(ex-p.bal)<=0.5?'<span class="gr">✔ '+fmt(p.bal)+'</span>':'<span class="rr">⚠ الرسالة '+fmt(p.bal)+' / المتوقع '+fmt(ex)+'</span>';if(RV.sel[m.lid])run[wid]=ex}
     else if(w&&RV.sel[m.lid]){var r0=run[wid]!=null?run[wid]:w.bal;run[wid]=r2(p.t==='recv'?r0+p.amt:r0-p.amt-(p.fee||0))}
-    return ['<input type="checkbox" data-rq="'+m.lid+'"'+(RV.sel[m.lid]?' checked':'')+' aria-label="إضافة">',E(tm(m.ts))+'<br><small>'+(m.src==='link'?'📱 '+E(m.from):'✍ لصق')+'</small>',(p.t==='send'?'تحويل':'استلام'),'<b>'+fmt(p.amt)+'</b>',E(p.phone||'—')+(p.name?'<br><small>'+E(p.name)+'</small>':'')+(p.ref?'<br><small>#'+E(p.ref)+'</small>':''),
+    return ['<input type="checkbox" data-rq="'+m.lid+'"'+(RV.sel[m.lid]?' checked':'')+' aria-label="إضافة">',E(tm(m.ts))+'<br><small>'+(m.src==='link'?'📱 '+E(m.from)+(m.man?' · 📥 مسترجعة':''):'✍ لصق')+'</small>',(p.t==='send'?'تحويل':'استلام'),'<b>'+fmt(p.amt)+'</b>',E(p.phone||'—')+(p.name?'<br><small>'+E(p.name)+'</small>':'')+(p.ref?'<br><small>#'+E(p.ref)+'</small>':''),
       '<select data-rw="'+m.lid+'">'+opts([['','— اختار —']].concat(S.wallets.filter(function(x){return !x.demo}).map(function(x){return [x.id,x.name]})),wid)+'</select>',b,
       m.flags.map(function(f){return '<div class="'+(SMSRISK.indexOf(f.k)>-1?'rr':'mu')+'" style="font-size:12px">'+(f.s==='info'?'ℹ ':'⚠ ')+E(f.t)+'</div>'}).join('')+(m.err?'<div class="rr" style="font-size:12px">✘ '+E(m.err)+'</div>':'')]});
   var n=R.filter(function(m){return RV.sel[m.lid]}).length;
@@ -1620,7 +1621,7 @@ smsPoll=async function(){var d=window.desktop;if(!d||!d.smsPeek||!me||pend||smsB
   if(d.smsInfo&&Date.now()-SMSIat>60e3){SMSIat=Date.now();try{SMSI=await d.smsInfo()}catch(e){}}
   var L=await d.smsPeek();if(!L||!L.length)return;L=L.slice().sort(function(a,b){return (a.ts||0)-(b.ts||0)});
   for(var i=0;i<L.length;i++){var x=L[i];if(S.smsIds.indexOf(x.id)>-1){await d.smsAck([x.id]);continue}if(pend)break;
-    var r=smsIn({src:'link',sid:x.id,text:x.body,from:x.from,ts:x.ts,rcv:x.rcv});if(r==='busy')break;
+    var r=smsIn({src:'link',sid:x.id,text:x.body,from:x.from,ts:x.ts,rcv:x.rcv,man:x.man});if(r==='busy')break;
     S.smsIds.push(x.id);if(S.smsIds.length>3000)S.smsIds=S.smsIds.slice(-2000);save();await d.smsAck([x.id])}
 }catch(e){}finally{smsBusy=false}};
 /* ---- المزامنة: إيه اللي وصل وإيه اللي لسه ---- */
