@@ -1,0 +1,50 @@
+'use strict';
+// خادم محلي بيستقبل رسائل SMS من تطبيق الأندرويد على نفس الشبكة (واي فاي المحل).
+// الربط: كود من 6 أرقام (5 دقايق، 5 محاولات) ← مفتاح سري لكل جهاز. كل رسالة موقّعة HMAC-SHA256.
+const http = require('http'), crypto = require('crypto'), fs = require('fs'), path = require('path');
+const MAX_BODY = 64 * 1024;
+function hmac(secret, s) { return crypto.createHmac('sha256', secret).update(s, 'utf8').digest('hex'); }
+function sigOk(a, b) { try { const x = Buffer.from(String(a), 'hex'), y = Buffer.from(String(b), 'hex'); return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y); } catch (e) { return false; } }
+function createSmsServer(dir, opts) {
+  opts = opts || {}; const file = path.join(dir, 'sms-link.json'); const now = opts.now || Date.now;
+  let st = { devices: [], queue: [], seen: [] }; try { st = Object.assign(st, JSON.parse(fs.readFileSync(file, 'utf8'))); } catch (e) {}
+  let code = null, server = null, port = 0;
+  const save = () => { try { fs.mkdirSync(dir, { recursive: true }); const t = file + '.tmp'; fs.writeFileSync(t, JSON.stringify(st)); fs.renameSync(t, file); } catch (e) {} };
+  const send = (res, c, o) => { const b = JSON.stringify(o); res.writeHead(c, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(b) }); res.end(b); };
+  const dev = id => st.devices.find(d => d.id === id);
+  function handle(req, res) {
+    let n = 0; const chunks = [];
+    req.on('data', c => { n += c.length; if (n > MAX_BODY) { send(res, 413, { error: 'big' }); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => {
+      if (res.writableEnded) return; let b = {}; try { b = chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}; } catch (e) { return send(res, 400, { error: 'json' }); }
+      if (req.method !== 'POST') return send(res, 404, { error: 'nf' });
+      if (req.url === '/pair') {
+        if (!code || code.exp < now() || code.tries >= 5) return send(res, 403, { error: 'no-code' });
+        code.tries++; if (String(b.code) !== code.v) return send(res, 403, { error: 'bad-code' });
+        const d = { id: crypto.randomBytes(6).toString('hex'), name: String(b.name || 'Android').slice(0, 40), secret: crypto.randomBytes(32).toString('hex'), ts: now(), last: now() };
+        st.devices.push(d); code = null; save(); return send(res, 200, { id: d.id, secret: d.secret });
+      }
+      const d = dev(req.headers['x-device']); if (!d) return send(res, 401, { error: 'device' });
+      if (req.url === '/ping') { const ts = Number(b.ts); if (!(Math.abs(now() - ts) < 10 * 60e3) || !sigOk(req.headers['x-sig'], hmac(d.secret, 'ping\n' + ts))) return send(res, 401, { error: 'sig' }); d.last = now(); save(); return send(res, 200, { ok: true, t: now() }); }
+      if (req.url === '/sms') {
+        const id = String(b.id || ''), from = String(b.from || ''), body = String(b.body || ''), ts = Number(b.ts) || 0;
+        if (!id || !body || body.length > 4000 || !sigOk(req.headers['x-sig'], hmac(d.secret, [id, from, ts, body].join('\n')))) return send(res, 401, { error: 'sig' });
+        d.last = now(); const key = d.id + ':' + id;
+        if (st.seen.indexOf(key) < 0) { st.seen.push(key); if (st.seen.length > 3000) st.seen = st.seen.slice(-2000); st.queue.push({ id: key, from, body, ts, rcv: now(), dev: d.id }); }
+        save(); return send(res, 200, { ok: true });
+      }
+      return send(res, 404, { error: 'nf' });
+    });
+  }
+  return {
+    listen(p, host) { return new Promise((ok, no) => { let tries = 0; const tryPort = pp => { server = http.createServer(handle); server.once('error', e => { if (e.code === 'EADDRINUSE' && tries++ < 10) tryPort(pp + 1); else no(e); }); server.listen(pp, host || '0.0.0.0', () => { port = server.address().port; ok(port); }); }; tryPort(p || 8765); }); },
+    close() { try { server && server.close(); } catch (e) {} },
+    newCode() { code = { v: String(crypto.randomInt(0, 1e6)).padStart(6, '0'), exp: now() + 5 * 60e3, tries: 0 }; return { code: code.v, exp: code.exp }; },
+    info() { return { port, code: code && code.exp > now() ? { code: code.v, exp: code.exp } : null, devices: st.devices.map(d => ({ id: d.id, name: d.name, ts: d.ts, last: d.last })), pending: st.queue.length }; },
+    peek() { return st.queue.slice(0, 20); },
+    ack(ids) { const s = new Set(ids || []); st.queue = st.queue.filter(m => !s.has(m.id)); save(); return true; },
+    unpair(id) { st.devices = st.devices.filter(d => d.id !== id); save(); return true; },
+    _hmac: hmac
+  };
+}
+module.exports = { createSmsServer, hmac };

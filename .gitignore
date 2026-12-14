@@ -1,2 +1,8 @@
 node_modules/
 dist/
+.env
+*.pem
+license-generator.html
+keys.json
+license-generator*.html
+CashTech-Data/
