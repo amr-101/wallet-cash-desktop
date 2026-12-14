@@ -98,9 +98,9 @@ ok(E("(S.users.find(u=>u.name==='سعيد')||{}).rid")===R2,'new user created wi
 
 // ===== 6) سجل الأحداث بفلاتر =====
 for(let i=0;i<600;i++)E("aud('اختبار','سطر "+i+"')");ok(E('S.log.length')>600,'log keeps more than 400 ('+E('S.log.length')+')');
-E("nav('log')");ok(E('cur')==='log','log page');const cnt=()=>+$('lgc').textContent.split(' ')[0];const all=cnt();ok(all===E('S.log.length'),'all events counted');ok($('lgo').querySelectorAll('tbody tr').length===500,'shows latest 500 got '+$('lgo').querySelectorAll('tbody tr').length+' all '+all);
-set('lga','g:bal');ok(cnt()>0&&cnt()<all&&[...$('lgo').querySelectorAll('tbody tr')].every(r=>/تسوية|مطابقة|ضبط رصيد/.test(r.children[2].textContent)),'group filter: balances ('+cnt()+')');
-set('lga','a:حذف معاملة');ok(cnt()===2,'action filter: deletes = 2 got '+cnt());set('lga','');set('lgu','staff');ok(cnt()>0&&[...$('lgo').querySelectorAll('tbody tr')].every(r=>r.children[1].textContent==='staff'),'user filter');
+E("nav('log')");ok(E('cur')==='log','log page');const cnt=()=>+$('lgc').textContent.split(' ')[0];const all=cnt();ok(all===E('S.log.length'),'all events counted');ok($('lglist').querySelectorAll('tbody tr').length===500,'shows latest 500 got '+$('lglist').querySelectorAll('tbody tr').length+' all '+all);
+set('lga','g:bal');ok(cnt()>0&&cnt()<all&&[...$('lglist').querySelectorAll('tbody tr')].every(r=>/تسوية|مطابقة|ضبط رصيد/.test(r.children[2].textContent)),'group filter: balances ('+cnt()+')');
+set('lga','a:حذف معاملة');ok(cnt()===2,'action filter: deletes = 2 got '+cnt());set('lga','');set('lgu','staff');ok(cnt()>0&&[...$('lglist').querySelectorAll('tbody tr')].every(r=>r.children[1].textContent==='staff'),'user filter');
 set('lgu','');set('lgq','خطأ كاشير');ok(cnt()===1,'text search');set('lgq','');
 const tmw=new Date(Date.now()+864e5);set('lgf',tmw.toISOString().slice(0,10));ok(cnt()===0,'date filter (tomorrow) = 0');click('lgclr');ok(cnt()===all,'clear filters');
 
