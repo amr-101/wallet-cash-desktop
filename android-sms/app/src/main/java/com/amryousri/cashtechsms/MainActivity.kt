@@ -26,6 +26,7 @@ class MainActivity : Activity() {
     private lateinit var keywords: EditText
     private lateinit var senders: EditText
     private lateinit var all: CheckBox
+    private lateinit var logView: TextView
 
     private fun label(t: String) = TextView(this).apply { text = t; textSize = 13f; setTextColor(Color.DKGRAY); setPadding(0, 18, 0, 4) }
     private fun field(hint: String, value: String = "") = EditText(this).apply { this.hint = hint; setText(value); setSingleLine(true) }
@@ -53,7 +54,10 @@ class MainActivity : Activity() {
         root.addView(btn("حفظ الفلتر") { saveFilter() })
         root.addView(label("4) اختبار"))
         root.addView(btn("إرسال رسالة تجريبية الآن") { sendTest() })
-        root.addView(btn("إعادة محاولة الإرسال") { retry() })
+        root.addView(btn("🔄 مزامنة الآن (ابعت المتأخر وهات حالة كل رسالة)") { retry() })
+        root.addView(label("5) آخر الرسائل وحالتها"))
+        logView = TextView(this).apply { textSize = 13f; setTextColor(Color.BLACK) }
+        root.addView(logView)
         setContentView(ScrollView(this).apply { addView(root) })
         refresh()
     }
@@ -73,8 +77,13 @@ class MainActivity : Activity() {
         val at = p.getLong("statusAt", 0L)
         status.text = "إذن الرسائل: " + (if (hasSms()) "✔ ممنوح" else "✘ غير ممنوح") +
             "\nالربط: " + (if (Sync.paired(this)) "✔ مربوط" else "✘ غير مربوط") +
-            "\nرسائل منتظرة: " + Sync.queueSize(this) +
+            "\nلسه على الموبايل (ماوصلتش الكمبيوتر): " + Sync.queueSize(this) +
             "\nآخر حالة: " + p.getString("status", "—") + (if (at > 0) " (" + DateFormat.getTimeInstance().format(Date(at)) + ")" else "")
+        val tf = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+        val l = Sync.log(this).take(40)
+        logView.text = if (l.isEmpty()) "مفيش رسائل لسه" else l.joinToString("\n\n") {
+            tf.format(Date(it.optLong("ts"))) + " · " + it.optString("from") + "\n" + it.optString("snip") + "\n" + Sync.stateText(it)
+        }
     }
 
     private fun toast(s: String) = runOnUiThread { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); refresh() }
@@ -103,6 +112,6 @@ class MainActivity : Activity() {
     }
 
     private fun retry() {
-        Thread { val s = Sync.flush(this); toast(s) }.start()
+        Thread { val s = Sync.syncNow(this); toast(s) }.start()
     }
 }

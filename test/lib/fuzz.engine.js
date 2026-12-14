@@ -27,7 +27,7 @@ E("nav('pur')");E("S.pr.filter(p=>p.k==='q').map(p=>[p.id,p.cost])").forEach(([i
 E("S.ct={'5':{send:[{from:0,to:500,m:'fix',v:5,rd:0},{from:500,to:0,m:'k',v:5,rd:5}]}}");
 audit('fuzz setup');
 const CUS=E("S.pt.filter(p=>p.k==='c').map(p=>p.id)"),AGS=E("S.pt.filter(p=>p.k==='a').map(p=>p.id)"),SUP=E("S.pt.find(p=>p.k==='s').id"),MCS=E("S.mc.map(m=>m.id)"),PRS=E("S.pr.filter(p=>p.k==='q').map(p=>p.id)"),SV=E("S.ms[S.ms.length-1].id");
-const profit=()=>E("(function(){var s=0;S.tx.forEach(function(x){if(!x.del&&!x.def)s+=x.com+(x.fc||0)-(x.fee||0)});S.fm.forEach(function(f){s+=f.fee});S.exp.forEach(function(e){s-=e.amt});S.sl.forEach(function(x){s+=x.pf});S.mo.forEach(function(o){s+=o.fee+o.pc});S.mf.forEach(function(m){if(m.k==='adj')s+=m.d;if(m.k==='fund'&&m.fee)s-=m.fee});return s})()");
+const profit=()=>E("(function(){var s=0;S.tx.forEach(function(x){if(!x.del&&!x.def)s+=x.com+(x.fc||0)-(x.fee||0)});S.fm.forEach(function(f){s+=f.fee});S.exp.forEach(function(e){s-=e.amt});S.sl.forEach(function(x){s+=x.pf});S.mo.forEach(function(o){s+=o.fee+o.pc});S.mf.forEach(function(m){if(m.k==='adj')s+=m.d;if(m.k==='fund'&&m.fee)s-=m.fee});(S.co||[]).forEach(function(c){if(!c.del)s+=c.c});(S.rc||[]).forEach(function(r){s+=r.d});return s})()");
 const defs=E("S.tx.filter(x=>x.def).length");
 let capBase=E('capital().total'),pBase=profit();const cons=(m)=>{const d=(E('capital().total')-capBase)-(profit()-pBase);ok(Math.abs(d)<1,'capital conservation after '+m+' drift='+d.toFixed(2))};
 const names=[];const op=(n,f)=>{names.push(n);try{f()}catch(e){ok(false,'EXC in '+n+': '+e.message)}audit(n+'#'+names.length);cons(n+'#'+names.length)};
@@ -46,15 +46,28 @@ const ops={
  madj:()=>{E("nav('mach')");const m=pick(MCS);set('mfk','adj');ev($('mfk'),'change');set('mfm',m);set('mfa',String(Math.max(0,E('M('+m+').bal')+ri(-50,50))));click('mfgo');if($('aok')&&$('aok').offsetParent!==null||true){try{click('aok')}catch(e){}}},
  agf:()=>{E("nav('mach')");set('mfk','ag');ev($('mfk'),'change');set('mfm',pick(MCS));set('mfag',pick(AGS));const a=ri(100,3000);set('mfa',String(a));set('mfx',String(rnd()<.5?0:ri(0,50)));set('mfpn',String(rnd()<.6?0:ri(0,a)));click('mfgo')},
  agp:()=>{const g=pick(AGS);E("voucher("+g+",'out')");const o=E("Math.max(1,Math.round(agDebt(S.pt.find(p=>p.id=="+g+")).owed))");set('g_a',String(rnd()<.5?o:Math.max(1,Math.floor(o*rnd()))));set('g_m',pick(['cash','wallet']));set('g_w','5');click('gok')},
+ link:()=>{E("nav('link')");set('lkwa','5');set('lkwb','6');set('lkpa','01011112222');set('lkpb','01022223333');set('lka',String(ri(50,1500)));set('lkm',pick(['ded','cash']));click('lkgo')},
+ co:()=>{E("nav('com')");set('cod','عمولة');set('coph','');set('coa',String(ri(0,3000)));set('coc',String(ri(1,40)));click('cogo')},
+ codel:()=>{E("nav('com')");const b=$('col').querySelector('[data-cod]');if(!b)return;b.click();$('af').value='x';click('aok')},
+ rc:()=>{E("nav('recon')");const w=pick([5,6]);set('rcw',String(w));set('rcb',String(Math.max(0,Math.round((E('W('+w+').bal')+ri(-30,30))*100)/100)));click('rcgo');if($('askm').classList.contains('on'))click('aok')},
+ txdel:()=>{E("nav('tx')");const b=$('list').querySelectorAll('[data-d]');if(!b.length)return;b[ri(0,Math.min(b.length-1,5))].click();if($('askm').classList.contains('on')){$('af').value='x';click('aok')}},
+ // 1.4.0: تعديل/إلغاء/استرجاع
+ txed:()=>{E("nav('tx')");const b=$('list').querySelectorAll('[data-ed]');if(!b.length)return;b[ri(0,Math.min(b.length-1,5))].click();if(!$('gmod').classList.contains('on'))return;if(!$('g_am').disabled)set('g_am',String(ri(10,3000)));if(!$('g_cm').disabled)set('g_cm',String(ri(0,25)));if($('g_fe')&&!$('g_fe').disabled)set('g_fe',String(ri(0,15)));set('g_why','fz');click('gok');if($('gmod').classList.contains('on'))click('gno')},
+ exped:()=>{E("nav('exp')");const b=$('elist').querySelectorAll('[data-ee]');if(!b.length)return;b[ri(0,Math.min(b.length-1,4))].click();set('g_ea',String(ri(1,150)));set('g_why','fz');click('gok');if($('gmod').classList.contains('on'))click('gno')},
+ expdel:()=>{E("nav('exp')");const b=$('elist').querySelectorAll('[data-e]');if(!b.length)return;b[ri(0,Math.min(b.length-1,4))].click();if($('askm').classList.contains('on')){$('af').value='fz';click('aok')}},
+ cmx:()=>{E("nav('cashmv')");const b=$('cmlist').querySelectorAll('[data-cmx]');if(!b.length)return;const id=+b[ri(0,b.length-1)].getAttribute('data-cmx');$('cmlist').querySelector('[data-cmx="'+id+'"]').click();if($('askm').classList.contains('on')){$('af').value='fz';click('aok')}if(E("!!(S.cm.find(m=>m.id=="+id+")||{}).cx"))capBase-=E("S.cm.find(m=>m.id=="+id+").d")},
+ vcx:()=>{const p=pick(CUS.concat([SUP]));E("nav('party')");E("PT.sel="+p+";ptv()");const b=$('ptd2').querySelectorAll('[data-vcx]');if(!b.length)return;b[ri(0,b.length-1)].click();if($('askm').classList.contains('on')){$('af').value='fz';click('aok')}},
+ mox:()=>{E("nav('mach')");const b=$('mol').querySelectorAll('[data-mox]');if(!b.length)return;b[ri(0,Math.min(b.length-1,4))].click();if($('askm').classList.contains('on')){$('af').value='fz';click('aok')}},
+ binres:()=>{E("nav('set')");E("binUi()");const b=$('binl').querySelectorAll('[data-bb]');if(!b.length)return;b[ri(0,b.length-1)].click()},
  topup:()=>{const a=ri(500,5000);E("cashMv('in',"+a+",'تمويل','')");capBase+=a},
 };
 const keys=Object.keys(ops);
 for(let i=0;i<NOPS;i++){const k=pick(keys);op(k,ops[k])}
 const cnt={};names.forEach(n=>cnt[n]=(cnt[n]||0)+1);
-const done={sales:E('S.sl.filter(s=>!s.ret).length'),rets:E('S.sl.filter(s=>s.ret).length'),tx:E('S.tx.length'),mo:E('S.mo.length'),agf:E("S.mf.filter(x=>x.ag).length"),vch:E('S.vc.length'),pu:E('S.pu.length')};
+const done={sales:E('S.sl.filter(s=>!s.ret).length'),rets:E('S.sl.filter(s=>s.ret).length'),tx:E('S.tx.length'),mo:E('S.mo.length'),agf:E("S.mf.filter(x=>x.ag).length"),lk:E("S.tx.filter(x=>x.lk&&!x.del).length"),co:E('(S.co||[]).length'),rc:E('(S.rc||[]).length'),ed:E('S.tx.filter(x=>x.eh).length'),bin:E('(S.bin||[]).length'),cx:E('S.cm.filter(m=>m.cx).length+S.vc.filter(v=>v.cx).length'),vch:E('S.vc.length'),pu:E('S.pu.length')};
 console.log('seed',SEED,'ops',JSON.stringify(cnt),'effective',JSON.stringify(done));
-ok(done.sales>5&&done.tx>5&&done.mo>3&&done.agf>3&&done.vch>5&&done.pu>3,'fuzz exercised the flows');
+ok(done.sales>5&&done.tx>5&&done.mo>3&&done.agf>3&&done.vch>5&&done.pu>3&&done.lk>3&&done.co>3&&done.rc>3&&done.ed>2&&done.cx>5,'fuzz exercised the flows');
 // persistence roundtrip
 const snap=E('JSON.stringify(S)');E("S=JSON.parse("+JSON.stringify(snap)+");render()");audit('roundtrip');
-E("nav('rep')");['all','agents','cap','parties','mach','sales'].forEach(t=>{set('rt',t);click('rgo');ok($('rout').innerHTML.length>10,'report '+t)});
+E("nav('rep')");['all','agents','cap','parties','mach','sales','bal'].forEach(t=>{set('rt',t);click('rgo');ok($('rout').innerHTML.length>10,'report '+t)});
 ok(errs.length===0,'runtime errors '+errs.join('|'));console.log(fail?'FUZZ FAILED '+fail:'FUZZ PASSED seed '+SEED);process.exit(fail?1:0)})();

@@ -3,15 +3,18 @@ package com.amryousri.cashtechsms
 import android.app.job.JobParameters
 import android.app.job.JobService
 
-/** مهمة دورية (كل ~15 دقيقة): تعيد إرسال أي رسائل متأخرة وتبعت نبضة اتصال للبرنامج. */
+/** id 1: مهمة دورية (كل ~15 دقيقة). id 2: مرة واحدة أول ما الشبكة ترجع بعد فشل، وبتتعاد بتأخير متزايد لحد ما الطابور يفضى. */
 class RetryJob : JobService() {
     override fun onStartJob(params: JobParameters?): Boolean {
         Thread {
+            var again = false
             try {
                 Sync.flush(applicationContext)
                 Sync.ping(applicationContext)
+                Sync.fetchStatus(applicationContext)
+                again = params?.jobId == 2 && Sync.queueSize(applicationContext) > 0
             } finally {
-                jobFinished(params, false)
+                jobFinished(params, again)
             }
         }.start()
         return true
