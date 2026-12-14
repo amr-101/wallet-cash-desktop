@@ -1535,7 +1535,7 @@ function smsFlags(m){var F=[],p=m.p,now=Date.now(),w=W(m.w),lk=m.src==='link';
   if(lk){var age=(now-m.ts)/60000,L=smsLate();
     if(m.ts>now+5*60000)F.push({k:'fut',s:'hold',t:'وقت الرسالة في المستقبل ('+tm(m.ts)+'). اتأكد من ساعة الموبايل والكمبيوتر'});
     else if(L>0&&age>L)F.push({k:'late',s:'hold',t:'وصلت متأخر '+smsAgo(age)+' (وقت الرسالة '+tm(m.ts)+')'});
-    if(m.man)F.push({k:'rcv',s:'hold',t:'مسترجعة يدوي من صندوق رسائل الموبايل (وقت الرسالة '+tm(m.ts)+')'});
+    if(m.man)F.push({k:'rcv',s:'hold',t:'مسترجعة يدوي من صندوق رسائل الموبايل'});
     if(smsNumSender(m.from))F.push({k:'fake',s:'hold',t:'المرسل رقم موبايل عادي ('+m.from+'). رسايل المحافظ والبنوك بتيجي باسم مش رقم، فغالبًا الرسالة مزيفة أو متحوّلة (Forward)'})}
   else F.push({k:'paste',s:'warn',t:'رسالة ملصوقة يدوي. اتأكد إنها وصلت فعلًا على موبايل المحل من المحفظة نفسها'});
   if(!w)F.push({k:'nowal',s:'hold',t:'مفيش محفظة بالنوع ده. اختار المحفظة'});

@@ -183,7 +183,7 @@ class RecoverActivity : Activity() {
         val tf = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
         for (m in v) {
             val cb = CheckBox(this).apply {
-                text = tf.format(Date(m.ts)) + " · " + m.from + "\n" + m.body.take(160) + (if (m.prev.isNotEmpty()) "\nاتبعتت قبل كده: " + m.prev else "")
+                text = tf.format(Date(m.ts)) + " · " + m.from + "\n" + m.body.take(240) + (if (m.prev.isNotEmpty()) "\nاتبعتت قبل كده: " + m.prev else "")
                 textSize = 13f
                 setPadding(0, 10, 0, 10)
                 isChecked = checked.contains(m.id)
